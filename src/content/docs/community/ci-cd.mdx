@@ -1,11 +1,11 @@
 ---
 title: 'odio CI/CD: build, test, and release pipeline'
-description: 'The GitHub Actions pipeline behind odio: CI checks on every pull request, the component .deb release chain into apt.odio.love, and odios installer builds.'
+description: 'The GitHub Actions pipeline behind odio: CI checks on every pull request, the component release chain into apt.odio.love and pacman.odio.love, and odios installer builds.'
 ---
 
 import { Aside } from '@astrojs/starlight/components';
 
-The whole pipeline runs on [GitHub Actions](https://github.com/features/actions): a `v*` tag on a component repo ends as a signed `.deb` on [apt.odio.love](https://apt.odio.love), a CalVer tag on odios ends as the installer and the Pi images. Each section links the workflow files, so you can jump straight to the part you care about.
+The whole pipeline runs on [GitHub Actions](https://github.com/features/actions): a `v*` tag on a component repo ends as a signed `.deb` on [apt.odio.love](https://apt.odio.love), and for seven of them a `.pkg.tar.zst` on [pacman.odio.love](https://pacman.odio.love), a CalVer tag on odios ends as the installer and the Pi images. Each section links the workflow files, so you can jump straight to the part you care about.
 
 <div class="screenshot-carousel wide">
 <figure>
@@ -22,16 +22,17 @@ Nothing merges to `main` without the relevant checks running green.
 | Repo | Checks | Worth knowing |
 |---|---|---|
 | [odios](https://github.com/b0bbywan/odios/blob/main/.github/workflows/checks.yml) | `ansible-lint`, `shellcheck`, Python `unittest`, [ruff](https://docs.astral.sh/ruff/) + [mypy](https://mypy.readthedocs.io/) | Role-drift check: a PR whose touched files don't match a role-version bump fails |
-| [go-odio-api](https://github.com/b0bbywan/go-odio-api/blob/main/.github/workflows/ci.yml) | `go test -race`, coverage gate (15%, on [Codecov](https://about.codecov.io/)), [golangci-lint](https://golangci-lint.run/), `gofmt`, `go mod tidy` drift | Compiles the embedded Tailwind CSS via [Task](https://taskfile.dev/) first, since the binary ships the UI |
-| [odioctl](https://github.com/b0bbywan/odioctl/blob/main/.github/workflows/build.yml) | `gofmt`, golangci-lint, `go test -race` | Regenerates the sudoers fragment from the DAC catalog and fails on drift, then `visudo -c`. The built `.deb` is installed and smoke-tested in a container |
-| [go-mpd-discplayer](https://github.com/b0bbywan/go-mpd-discplayer/blob/master/.github/workflows/lint.yml) | `gofmt`, golangci-lint, `go test -race` | Installs the cgo headers it links against (ALSA, libdiscid, libudev) first. The [build](https://github.com/b0bbywan/go-mpd-discplayer/blob/master/.github/workflows/build.yml) of all four arches also runs on every PR |
-| [mpd2mpris](https://github.com/b0bbywan/mpd2mpris/blob/master/.github/workflows/build.yml), [snapclientmpris](https://github.com/b0bbywan/snapclientmpris/blob/master/.github/workflows/build.yml) | ruff, mypy, pytest | CI calls the same `Makefile` targets as local dev. On a `v*` tag, `make check-tag` fails fast when the tag and `__init__.py` disagree |
+| [go-odio-api](https://github.com/b0bbywan/go-odio-api/blob/main/.github/workflows/ci.yml) | `go test -race`, coverage gate (15%, on [Codecov](https://about.codecov.io/)), [golangci-lint](https://golangci-lint.run/), `gofmt`, `go mod tidy` drift | Compiles the embedded Tailwind CSS via [Task](https://taskfile.dev/) first, since the binary ships the UI. The Arch package is installed in an `archlinux` container, then `odio-api --version` and the shipped unit and config are checked |
+| [odioctl](https://github.com/b0bbywan/odioctl/blob/main/.github/workflows/build.yml) | `gofmt`, golangci-lint, `go test -race` | Regenerates the sudoers fragment from the DAC catalog and fails on drift, then `visudo -c`. The built `.deb` and the x86_64 Arch package are installed and checked in containers, removal of the sudoers fragment included |
+| [go-mpd-discplayer](https://github.com/b0bbywan/go-mpd-discplayer/blob/master/.github/workflows/lint.yml) | `gofmt`, golangci-lint, `go test -race` | Installs the cgo headers it links against (ALSA, libdiscid, libudev) first. The [build](https://github.com/b0bbywan/go-mpd-discplayer/blob/master/.github/workflows/build.yml) of all four arches also runs on every PR, and the Arch package is built and installed on x86_64 and on Arch Linux ARM (aarch64) |
+| [mpd2mpris](https://github.com/b0bbywan/mpd2mpris/blob/master/.github/workflows/build.yml), [snapclientmpris](https://github.com/b0bbywan/snapclientmpris/blob/master/.github/workflows/build.yml) | ruff, mypy, pytest | CI calls the same `Makefile` targets as local dev. On a `v*` tag, `make check-tag` fails fast when the tag and `__init__.py` disagree. The PKGBUILD is built with `makepkg` in an `archlinux` container, and must match `__init__.py` too |
 | [go-disc-cuer](https://github.com/b0bbywan/go-disc-cuer) | Build, test, golangci-lint | |
 | [go-odio-notify](https://github.com/b0bbywan/go-odio-notify/blob/main/.github/workflows/ci.yml) | Same Go checks | Runs on Go 1.24 and 1.25 |
 | [pyodio](https://github.com/b0bbywan/pyodio/blob/main/.github/workflows/build.yml) | ruff, mypy, pytest on Python 3.12 to 3.14, under [uv](https://docs.astral.sh/uv/) | On a `v*` tag, checks the tag matches the declared version |
 | [odio-pwa](https://github.com/b0bbywan/odio-pwa/blob/main/.github/workflows/ci.yml) | `svelte-check`, [Vitest](https://vitest.dev/) | |
 | [odio-ha](https://github.com/b0bbywan/odio-ha/blob/master/.github/workflows/ci.yml) | ruff, mypy, pytest | [HACS](https://hacs.xyz/) and `hassfest` validations run on every PR [and daily](https://github.com/b0bbywan/odio-ha/blob/master/.github/workflows/validate.yml), so a manifest rule change surfaces here before it reaches a Home Assistant log |
 | [odio-apt-repo](https://github.com/b0bbywan/odio-apt-repo/blob/master/.github/workflows/pr-validate.yml) | `bash -n`, `shellcheck`, `--help` smoke test of every subcommand, README render | [Builds the full signed repository](https://github.com/b0bbywan/odio-apt-repo/blob/master/.github/workflows/pr-build.yml) as a plain artifact, so the `reprepro` output can be inspected without deploying |
+| [odio-pacman-repo](https://github.com/b0bbywan/odio-pacman-repo/blob/main/.github/workflows/pr.yml) | `shellcheck`, script tests on the host and in an `archlinux` container | Builds the AUR packages, assembles the repository with a temporary key and runs the [smoke test](#the-repository-rebuilds) on both arches, publishes nothing |
 | [odio-upmpdcli](https://github.com/b0bbywan/odio-upmpdcli/blob/main/.github/workflows/ci.yml) | `shellcheck` | Runs the upstream sync read-only, so the PR shows what the next watch run would tag |
 | [gstreamer1.0-openaptx](https://github.com/b0bbywan/gstreamer1.0-openaptx/blob/main/.github/workflows/build.yml) | Full build and `check-binary` on every branch push | Publishes nothing until a tag |
 | [odio.love](https://github.com/b0bbywan/odio.love/blob/main/.github/workflows/ci.yml) | ESLint, `astro check`, Vitest, Astro build | `csp:check` fails when the CSP header in `vercel.json` drifts from the build, `check:obfuscation` when the contact address or Discord invite ends up literal. Every declared redirect must answer 200 ([odio-docs#33](https://github.com/b0bbywan/odio-docs/issues/33)) |
@@ -54,25 +55,26 @@ Callers pin an exact `vX.Y.Z`. GitHub's immutable releases freeze a tag once rel
 
 ## The component release chain
 
-Eleven repos feed `.deb` into [apt.odio.love](https://apt.odio.love):
+Eleven repos feed `.deb` into [apt.odio.love](https://apt.odio.love), seven of them also `.pkg.tar.zst` into [pacman.odio.love](https://pacman.odio.love):
 
-| Repo | Build | Arches |
-|---|---|---|
-| [go-odio-api](https://github.com/b0bbywan/go-odio-api) | Go cross-compile, packed with [nfpm](https://nfpm.goreleaser.com/), plus `.rpm` and a multi-arch GHCR image | amd64, arm64, armhf, armv7hf |
-| [odioctl](https://github.com/b0bbywan/odioctl) | Go, smoke-tested in a container, plus bare binaries | amd64, arm64, armhf |
-| [go-mpd-discplayer](https://github.com/b0bbywan/go-mpd-discplayer) | Go with cgo, ARM builds inside Raspberry Pi OS images under QEMU | amd64, arm64, armhf, armv7hf |
-| [mpd2mpris](https://github.com/b0bbywan/mpd2mpris), [snapclientmpris](https://github.com/b0bbywan/snapclientmpris) | Pure Python, built once in a `debian:trixie` container | all |
-| [odio-framebuffer-ui](https://github.com/b0bbywan/odio-framebuffer-ui) | `dpkg-buildpackage` in per-arch `debian:trixie` builder images, `lintian` | amd64, arm64 |
-| [spotifyd](https://github.com/b0bbywan/spotifyd) | Rust fork, in a builder image | amd64, arm64, armhf |
-| [odio-mympd](https://github.com/b0bbywan/odio-mympd) | Upstream myMPD in per-arch builder images rebuilt [monthly](https://github.com/b0bbywan/odio-mympd/blob/main/.github/workflows/build-images.yml) | amd64, arm64, armhf |
-| [odio-qbz](https://github.com/b0bbywan/odio-qbz) | Upstream qbz tag plus the patches in `patches/`, `qbzd` daemon only, ELF gates in the builder | amd64, arm64, armhf |
-| [odio-upmpdcli](https://github.com/b0bbywan/odio-upmpdcli) | No build: upstream Debian packages republished unchanged | amd64, arm64, armhf, all |
-| [gstreamer1.0-openaptx](https://github.com/b0bbywan/gstreamer1.0-openaptx) | Debian's `gst-plugins-bad1.0` source, only `ext/openaptx/` compiled | amd64, arm64, armhf |
+| Repo | Build | Packaging | Deb | Pacman | Docker |
+|---|---|---|---|---|---|
+| [go-odio-api](https://github.com/b0bbywan/go-odio-api) | Go cross-compile | [nfpm](https://nfpm.goreleaser.com/), plus `.rpm` | amd64, arm64, armhf, armv7hf | x86_64, aarch64 | GHCR image: amd64, arm64, armv7 |
+| [odioctl](https://github.com/b0bbywan/odioctl) | Go | nfpm | amd64, arm64, armhf | x86_64, aarch64 | — |
+| [go-mpd-discplayer](https://github.com/b0bbywan/go-mpd-discplayer) | Go + cgo, ARM in Raspberry Pi OS under QEMU | nfpm | amd64, arm64, armhf, armv7hf | x86_64, aarch64 | — |
+| [mpd2mpris](https://github.com/b0bbywan/mpd2mpris) | Pure Python | `dpkg-buildpackage`, `makepkg` | all | any | — |
+| [snapclientmpris](https://github.com/b0bbywan/snapclientmpris) | Pure Python | `dpkg-buildpackage`, `makepkg` | all | any | — |
+| [odio-framebuffer-ui](https://github.com/b0bbywan/odio-framebuffer-ui) | Qt 6, per-arch `debian:trixie` builders | `dpkg-buildpackage` + `lintian`, `makepkg` | amd64, arm64 | x86_64, aarch64 | Builder images |
+| [spotifyd](https://github.com/b0bbywan/spotifyd) | Rust fork | `dpkg-deb` | amd64, arm64, armhf | — | Builder image |
+| [odio-mympd](https://github.com/b0bbywan/odio-mympd) | Upstream myMPD, unmodified | Upstream `build.sh pkgdebian` | amd64, arm64, armhf | — | Builder images, [monthly](https://github.com/b0bbywan/odio-mympd/blob/main/.github/workflows/build-images.yml) |
+| [odio-qbz](https://github.com/b0bbywan/odio-qbz) | Upstream qbz + `patches/`, `qbzd` only | nfpm; Arch repacked from the `.deb` | amd64, arm64, armhf | x86_64, aarch64 | — |
+| [odio-upmpdcli](https://github.com/b0bbywan/odio-upmpdcli) | None | Upstream packages, unchanged | amd64, arm64, armhf, all | — | — |
+| [gstreamer1.0-openaptx](https://github.com/b0bbywan/gstreamer1.0-openaptx) | Debian's `gst-plugins-bad1.0`, `ext/openaptx/` only | nfpm | amd64, arm64, armhf | — | — |
 
 The flow is the same for all of them:
 
 1. A `v*` tag is pushed, by hand or by an upstream watcher.
-2. `build.yml` produces the `.deb`.
+2. `build.yml` produces the `.deb`, and the `.pkg.tar.zst` where there is one.
 3. A GitHub Release is created with every `.deb` attached.
 4. A `repository_dispatch` of type `release-published`, signed with `APT_REPO_TOKEN`, tells [odio-apt-repo](https://github.com/b0bbywan/odio-apt-repo) to rebuild.
 
@@ -93,7 +95,7 @@ odio-ci's watcher pushes its tag with [`RELEASE_PAT`](#secrets-and-trust). odio-
 
 The `b0bbywan/spotifyd` fork carries CI-only commits, but the source lives in the repo, so it keeps a build workflow of its own rather than this shape.
 
-### The apt repository rebuild
+### The repository rebuilds
 
 [odio-apt-repo](https://github.com/b0bbywan/odio-apt-repo/blob/master/.github/workflows/update-repo.yml) receives the dispatch and rebuilds from scratch:
 
@@ -103,6 +105,10 @@ The `b0bbywan/spotifyd` fork carries CI-only commits, but the source lives in th
 - The tree is GPG-signed, written with a `CNAME` for `apt.odio.love`, and deployed to [GitHub Pages](https://pages.github.com/).
 
 A cron reruns it every Monday and Thursday at 04:00 UTC, so a missed dispatch never leaves the repo stale for long, and the `.deb` cache stays inside the seven days after which GitHub evicts it.
+
+odio-apt-repo then dispatches [odio-pacman-repo](https://github.com/b0bbywan/odio-pacman-repo/blob/main/.github/workflows/update-repo.yml), which does the same for pacman.odio.love, on the same Monday and Thursday cron. Each package is checked against the SHA-256 digest of its release asset, then signed in a separate job. It also builds the two AUR packages snapclientmpris needs, `snapcast` and `python-snapcast`, in containers without secrets.
+
+A smoke test then installs, checks and removes every package one at a time, set up the way a user would (key, `pacman.conf`), on `archlinux` and Arch Linux ARM, in jobs that get no secret. It runs alongside the deploy: it doesn't block publishing, but a broken package fails the run.
 
 ## odios releases
 
@@ -143,7 +149,8 @@ Everything lands on a single [GitHub Release](https://github.com/b0bbywan/odios/
 | Secret | Held by | Used for |
 |---|---|---|
 | `APT_REPO_TOKEN` | The repos publishing to apt.odio.love | The cross-repo dispatch. A personal access token scoped to `b0bbywan/odio-apt-repo`, so nothing else can trigger the rebuild from outside |
-| `GPG_PRIVATE_KEY` | odio-apt-repo only | Signing the `Release` files, which `apt` verifies on every node before installing anything |
+| `PACMAN_REPO_TOKEN` | odio-apt-repo | Relaying the dispatch to odio-pacman-repo. A fine-grained token limited to that repo, with `Actions: write` |
+| `GPG_PRIVATE_KEY` | odio-apt-repo and odio-pacman-repo, each with its own key | Signing the `Release` files, which `apt` verifies on every node before installing anything, and the Arch packages, which `pacman` verifies |
 | `RELEASE_PAT` | odio-mympd, odio-qbz | Pushing the tag for a new upstream release, since a tag pushed with the default token starts no workflow |
 
 PyPI needs no secret: the publishing job authenticates with a short-lived OIDC token bound to the repository and workflow, so there is nothing to store or rotate. Everything else (GitHub Releases, cross-repo asset downloads, Pages deploys) runs on the default `GITHUB_TOKEN`, scoped to each workflow run.
@@ -184,6 +191,7 @@ The graph reads left to right: each repo, the channel that ships it, and where i
 | [odio-pwa](https://github.com/b0bbywan/odio-pwa) | Standalone client app, talks to `go-odio-api` over HTTP |
 | [odio-ha](https://github.com/b0bbywan/odio-ha) | Home Assistant custom component, talks to `go-odio-api` over HTTP |
 | [odio-apt-repo](https://github.com/b0bbywan/odio-apt-repo) | Ingests the `.deb` of every repo in the [release chain](#the-component-release-chain) |
+| [odio-pacman-repo](https://github.com/b0bbywan/odio-pacman-repo) | The Arch counterpart of odio-apt-repo, serving pacman.odio.love |
 | [odio-ci](https://github.com/b0bbywan/odio-ci) | [Shared CI plumbing](#shared-ci-plumbing) and the pinned base images |
 | [spotifyd](https://github.com/b0bbywan/spotifyd) | Fork of [Spotifyd](https://github.com/Spotifyd/spotifyd) carrying the CI, no source changes. Provides Spotify Connect |
 | [odio-mympd](https://github.com/b0bbywan/odio-mympd) | Build-only pipeline for [myMPD](https://github.com/jcorporation/myMPD) |
