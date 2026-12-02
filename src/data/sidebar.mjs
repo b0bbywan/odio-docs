@@ -68,6 +68,7 @@ export const sidebar = [
 			{ label: 'Upgrade', slug: 'operations/upgrade' },
 			{ label: 'Power management', slug: 'operations/power' },
 			{ label: 'APT repository', slug: 'operations/apt-repository' },
+			{ label: 'Pacman repository', slug: 'operations/pacman-repository' },
 			{ label: 'Extensions', slug: 'operations/extensions' },
 			{ label: 'Audio notifications', slug: 'operations/audio-notifications' },
 		],
