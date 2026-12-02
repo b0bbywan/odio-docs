@@ -117,6 +117,15 @@ export const ecosystemProjects = [
     tech: { label: 'GitHub Actions', color: '#2088FF' },
   },
   {
+    name: 'odio-pacman-repo',
+    family: 'install',
+    desc: 'The pacman repository for Arch Linux and Arch Linux ARM. Fully CI-maintained, rebuilt on every package release, with a smoke test of every package on x86_64 and aarch64.',
+    short: 'pacman repository, CI-managed',
+    url: 'https://github.com/b0bbywan/odio-pacman-repo',
+    live: null,
+    tech: { label: 'GitHub Actions', color: '#2088FF' },
+  },
+  {
     name: 'odio-ci',
     family: 'install',
     desc: 'Shared CI plumbing for the packaging repos. Reusable workflows, composite actions and pinned base images behind odio-qbz and odio-mympd; each repo keeps its own build.',
