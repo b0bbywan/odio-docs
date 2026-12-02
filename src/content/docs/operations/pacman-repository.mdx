@@ -1,0 +1,58 @@
+---
+title: How to set up the pacman.odio.love repository
+description: Set up the pacman.odio.love repository to install odio components like odio-api, mpd-discplayer, and snapclientmpris on Arch Linux or Arch Linux ARM.
+howto: true
+---
+
+[pacman.odio.love](https://pacman.odio.love) hosts the signed `.pkg.tar.zst` packages for the odio stack on Arch Linux and Arch Linux ARM. Configuring it gives you `pacman` access to the odio components, the Arch counterpart of the [APT repository](/operations/apt-repository/).
+
+The [odios installer](/operations/installation/) runs on Debian and Ubuntu only, so on Arch the repository is for installing components standalone, `odio-api` on a desktop or `mpd-discplayer` on an MPD host for example. Arch support in odios is discussed in [odios#118](https://github.com/b0bbywan/odios/issues/118).
+
+## Setup
+
+Import the signing key, after checking that its fingerprint is `ED247AB368133B5802AF85FBB746A87BDD1FFD2F`:
+
+```bash
+curl -fsSLO https://pacman.odio.love/key.gpg
+gpg --show-keys key.gpg   # check the fingerprint
+sudo pacman-key --add key.gpg
+sudo pacman-key --lsign-key ED247AB368133B5802AF85FBB746A87BDD1FFD2F
+```
+
+Add the repository at the end of `/etc/pacman.conf`, so the official repositories keep priority:
+
+```ini
+[odio]
+SigLevel = Required DatabaseOptional
+Server = https://pacman.odio.love/$arch
+```
+
+Then install packages, for example:
+
+```bash
+sudo pacman -Syu odio-api
+```
+
+Always use `-Syu`, not `-Sy`: Arch does not support partial upgrades.
+
+## Available packages
+
+| Package | Source | What it is |
+|---|---|---|
+| `odio-api` | [go-odio-api](https://github.com/b0bbywan/go-odio-api) | The [core REST API + embedded UI](/api/overview/). |
+| `odioctl` | [odioctl](https://github.com/b0bbywan/odioctl) | The [settings page and CLI](/operations/settings/): upgrades, components, DAC overlay. |
+| `mpd-discplayer` | [go-mpd-discplayer](https://github.com/b0bbywan/go-mpd-discplayer) | [CD and USB auto-play](/disc-player/overview/) daemon for MPD. |
+| `mpd2mpris` | [mpd2mpris](https://github.com/b0bbywan/mpd2mpris) | [MPRIS bridge for MPD](/guides/mpd/#playback-controls), with `as_directory`-aware cover-art lookup. |
+| `snapclientmpris` | [snapclientmpris](https://github.com/b0bbywan/snapclientmpris) | [MPRIS bridge for the local Snapcast client](/guides/snapcast/#mpris-integration-snapclientmpris). |
+| `qbzd` | [odio-qbz](https://github.com/b0bbywan/odio-qbz) | Daemon-only build of [qbz](https://github.com/vicrodh/qbz), the [Qobuz Connect](/guides/qobuz-connect/) endpoint. |
+| `odio-kiosk` | [odio-framebuffer-ui](https://github.com/b0bbywan/odio-framebuffer-ui) | The [local screen](/control/local-screen/) kiosk. |
+| `snapcast` | [AUR](https://aur.archlinux.org/packages/snapcast) | [Snapcast](/guides/snapcast/) server and client, rebuilt from the AUR recipe. |
+| `python-snapcast` | [AUR](https://aur.archlinux.org/packages/python-snapcast) | Python Snapcast control library, rebuilt from the AUR recipe. |
+
+All packages are built for `x86_64` and `aarch64`; pure-Python packages (`mpd2mpris`, `snapclientmpris`) ship as `any` and work on both. `snapclientmpris` depends on both AUR packages, which is why the repository ships them.
+
+## Releases only
+
+The repository only carries final releases, there is no equivalent of the APT `testing` suite. Only the latest version of each package is available.
+
+As in the official Arch repositories, packages are signed but databases are not. The signing key expires on 2028-11-30, its extended version will have to be imported the same way before then.
