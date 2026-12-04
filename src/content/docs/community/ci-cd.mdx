@@ -41,18 +41,16 @@ Nothing merges to `main` without the relevant checks running green.
 
 ## Shared CI plumbing
 
-[odio-ci](https://github.com/b0bbywan/odio-ci) holds what the packaging repos would otherwise repeat. The build itself stays in each repo, because the builds genuinely differ.
+[odio-ci](https://github.com/b0bbywan/odio-ci) holds the CI steps the packaging repos share; each repo keeps its own build.
 
-| Piece | What it does | Used by |
+| Piece | Role | Used by |
 |---|---|---|
-| [`release.yml`](https://github.com/b0bbywan/odio-ci/blob/main/.github/workflows/release.yml) | Collects the per-arch artifacts, fails when no `.deb` came out, derives the prerelease flag from the tag, creates the Release and dispatches odio-apt-repo | odioctl, odio-framebuffer-ui, odio-mympd, odio-qbz, odio-upmpdcli, gstreamer1.0-openaptx |
-| [`watch-upstream.yml`](https://github.com/b0bbywan/odio-ci/blob/main/.github/workflows/watch-upstream.yml) | Resolves an upstream project's latest GitHub release and pushes a matching tag when it's new. The cron stays in the caller, a reusable workflow has no trigger of its own | odio-mympd, odio-qbz |
-| [`resolve-version`](https://github.com/b0bbywan/odio-ci/tree/main/actions/resolve-version) | Turns the trigger into an upstream tag and a Debian version | odio-mympd |
-| [`check-binary`](https://github.com/b0bbywan/odio-ci/tree/main/actions/check-binary) | Gates provable from the ELF alone, no board or QEMU needed: machine matches the package arch, ARM baseline is what it claims (an ARMv7 build `SIGILL`s on a Pi 1 or Zero), glibc floor no higher than Raspberry Pi OS, `NEEDED` printed to cross-check `Depends` | odio-framebuffer-ui, odio-mympd, gstreamer1.0-openaptx |
+| [`release.yml`](https://github.com/b0bbywan/odio-ci/blob/main/.github/workflows/release.yml) | Collects the `.deb`, creates the Release, dispatches odio-apt-repo | odioctl, odio-framebuffer-ui, odio-mympd, odio-qbz, odio-upmpdcli, gstreamer1.0-openaptx |
+| [`watch-upstream.yml`](https://github.com/b0bbywan/odio-ci/blob/main/.github/workflows/watch-upstream.yml) | Tags each new upstream release | odio-mympd, odio-qbz |
+| [`resolve-version`](https://github.com/b0bbywan/odio-ci/tree/main/actions/resolve-version) | Maps the tag to an upstream tag and a Debian version | odio-mympd |
+| [`check-binary`](https://github.com/b0bbywan/odio-ci/tree/main/actions/check-binary) | ELF checks: arch, ARM baseline, glibc floor | odio-framebuffer-ui, odio-mympd, gstreamer1.0-openaptx |
 
-A release candidate tag like `v2.0.2-rc1` builds upstream `v2.0.2` and versions the package `2.0.2~rc1`, with a tilde: Debian sorts `~` below the final release, while a dash would sort above it and apt would never upgrade off the RC.
-
-Callers pin an exact `vX.Y.Z`. GitHub's immutable releases freeze a tag once released, so there is no floating `v1` to move forward; Dependabot bumps the pins instead.
+An RC tag like `v2.0.2-rc1` is packaged as `2.0.2~rc1`, which Debian sorts below the final `2.0.2`. Callers pin an exact odio-ci version, bumped by Dependabot.
 
 ## The component release chain
 
