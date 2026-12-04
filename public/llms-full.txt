@@ -2,7 +2,7 @@
 
 > Complete page-by-page index of docs.odio.love. Use this when you need to locate a specific guide, API endpoint, or use case in the odio documentation.
 
-odio is the open-source audio streaming OS for Raspberry Pi (and any Debian-based system). It bundles MPD, Snapcast multi-room, AirPlay 2, Bluetooth, UPnP/DLNA, Spotify Connect, web radios, and CD/USB auto-play, with native Home Assistant integration via the go-odio-api core.
+odio is the open-source audio streaming OS for Raspberry Pi (and Debian 13 or Ubuntu 26.04, on x86-64 and arm64). It bundles MPD, Snapcast multi-room, AirPlay 2, Bluetooth, UPnP/DLNA, Spotify Connect, web radios, and CD/USB auto-play, with native Home Assistant integration via the go-odio-api core.
 
 ## Guides
 - [Installation](https://docs.odio.love/guides/installation/): one-line install script, supported hardware, pre-built Pi flash images
