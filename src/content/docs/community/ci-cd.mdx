@@ -145,14 +145,14 @@ Everything lands on a single [GitHub Release](https://github.com/b0bbywan/odios/
 
 ## Secrets and trust
 
-| Secret | Held by | Used for |
-|---|---|---|
-| `APT_REPO_TOKEN` | The repos publishing to apt.odio.love | The cross-repo dispatch. A personal access token scoped to `b0bbywan/odio-apt-repo`, so nothing else can trigger the rebuild from outside |
-| `PACMAN_REPO_TOKEN` | odio-apt-repo | Relaying the dispatch to odio-pacman-repo. A fine-grained token limited to that repo, with `Actions: write` |
-| `GPG_PRIVATE_KEY` | odio-apt-repo and odio-pacman-repo, each with its own key | Signing the `Release` files, which `apt` verifies on every node before installing anything, and the Arch packages, which `pacman` verifies |
-| `RELEASE_PAT` | odio-mympd, odio-qbz | Pushing the tag for a new upstream release, since a tag pushed with the default token starts no workflow |
+| Secret | Held by | Used for | Scope |
+|---|---|---|---|
+| `APT_REPO_TOKEN` | Repos publishing to apt.odio.love | Dispatching the apt rebuild | PAT limited to `b0bbywan/odio-apt-repo` |
+| `PACMAN_REPO_TOKEN` | odio-apt-repo | Relaying the dispatch to odio-pacman-repo | Fine-grained, that repo only, `Actions: write` |
+| `GPG_PRIVATE_KEY` | odio-apt-repo, odio-pacman-repo | Signing what `apt` and `pacman` verify | One key per repository |
+| `RELEASE_PAT` | odio-mympd, odio-qbz | Passed to [odio-ci's `watch-upstream.yml`](#shared-ci-plumbing), so its tag triggers the build | PAT with push access |
 
-PyPI needs no secret: the publishing job authenticates with a short-lived OIDC token bound to the repository and workflow, so there is nothing to store or rotate. Everything else (GitHub Releases, cross-repo asset downloads, Pages deploys) runs on the default `GITHUB_TOKEN`, scoped to each workflow run.
+PyPI publishes through short-lived OIDC tokens, with nothing to store. Everything else runs on the per-run `GITHUB_TOKEN`.
 
 ## Manual verification on hardware
 
