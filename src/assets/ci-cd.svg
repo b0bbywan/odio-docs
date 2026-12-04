@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="770" viewBox="0 0 1100 770" font-family="system-ui, -apple-system, sans-serif" role="img" aria-label="odio CI/CD pipeline: in-house source repos go through CI on pull request and build on tag; third-party packaging repos build on an upstream release or a manual tag; odio-ci provides the shared release plumbing; component releases dispatch the odio-apt-repo rebuild, while the odios release carries the installer and Pi images; odio.love, the entry point, redirects to the latest odios release, which runs on the odio node and pulls packages from apt.odio.love.">
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="920" viewBox="0 0 1100 920" font-family="system-ui, -apple-system, sans-serif" role="img" aria-label="odio CI/CD pipeline: in-house source repos go through CI on pull request and build on tag; third-party packaging repos build on an upstream release or a manual tag; odio-ci provides the shared release plumbing; component releases dispatch the odio-apt-repo rebuild, which relays to odio-pacman-repo for Arch Linux hosts, while the odios release carries the installer and Pi images; odio.love, the entry point, redirects to the latest odios release, which runs on the odio node and pulls packages from apt.odio.love.">
   <defs>
     <marker id="arrow" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto">
       <path d="M0,0 L0,6 L9,3 z" fill="#5ab81e"/>
@@ -53,8 +53,8 @@
   <rect x="480" y="210" width="300" height="110" rx="8" class="box"/>
   <text x="630" y="238" class="label">Build &amp; package</text>
   <text x="630" y="262" class="sub">amd64 · arm64 · armhf · armv7hf · all</text>
-  <text x="630" y="279" class="sub">.deb · archives · sdist + wheel · .img.xz</text>
-  <text x="630" y="296" class="sub">Docker images · Pi Imager manifest</text>
+  <text x="630" y="279" class="sub">.deb · .pkg.tar.zst · sdist + wheel · archives</text>
+  <text x="630" y="296" class="sub">.img.xz · Docker images · Pi Imager manifest</text>
 
   <rect x="820" y="252" width="250" height="72" rx="8" class="box"/>
   <text x="945" y="277" class="label">odio-ci</text>
@@ -72,9 +72,10 @@
   <text x="750" y="343" class="flow">CalVer tag (odios)</text>
 
   <!-- Row 3: component releases (middle) and odios release (right) -->
-  <rect x="360" y="385" width="280" height="58" rx="8" class="box-accent"/>
+  <rect x="360" y="385" width="280" height="75" rx="8" class="box-accent"/>
   <text x="500" y="410" class="label">Component releases</text>
-  <text x="500" y="428" class="sub">.deb · sdist + wheel · archives</text>
+  <text x="500" y="428" class="sub">.deb · .pkg.tar.zst</text>
+  <text x="500" y="445" class="sub">sdist + wheel · archives</text>
 
   <rect x="700" y="385" width="280" height="75" rx="8" class="box-accent"/>
   <text x="840" y="410" class="label">odios release</text>
@@ -107,13 +108,33 @@
   <path d="M 320 565 L 695 565" class="line-dashed" marker-end="url(#arrow)"/>
   <text x="508" y="556" class="flow">apt install odio-*</text>
 
-  <!-- Row 5: odio.love, the entry point -->
-  <rect x="40" y="670" width="1030" height="85" rx="8" class="box-accent"/>
-  <text x="555" y="695" class="label">odio.love · entry point</text>
-  <text x="555" y="719" class="cmd">curl -fsSL https://odio.love/install | bash</text>
-  <text x="555" y="741" class="sub">307 redirects, stable across releases: /install · /manifest.json · /odio.rpi-imager-manifest</text>
+  <!-- odio-apt-repo → odio-pacman-repo (dispatch relay) -->
+  <path d="M 180 610 L 180 655" class="line" marker-end="url(#arrow)"/>
+  <text x="190" y="637" class="flow flow-start">repository_dispatch</text>
+
+  <!-- Row 5: odio-pacman-repo (left) and Arch Linux host (right) -->
+  <rect x="40" y="660" width="280" height="100" rx="8" class="box-accent"/>
+  <text x="180" y="685" class="label">odio-pacman-repo</text>
+  <text x="180" y="707" class="sub">x86_64 + aarch64 · AUR dependencies</text>
+  <text x="180" y="724" class="sub">GPG-signed · GitHub Pages</text>
+  <text x="180" y="741" class="sub">pacman.odio.love · cron Mon + Thu 04:00</text>
+
+  <rect x="700" y="670" width="280" height="80" rx="8" class="box"/>
+  <text x="840" y="695" class="label">Arch Linux host</text>
+  <text x="840" y="717" class="sub">x86_64 or aarch64</text>
+  <text x="840" y="734" class="sub">adds pacman.odio.love to pacman.conf</text>
+
+  <!-- odio-pacman-repo → Arch Linux host (packages) -->
+  <path d="M 320 710 L 695 710" class="line-dashed" marker-end="url(#arrow)"/>
+  <text x="508" y="701" class="flow">pacman -Syu odio-*</text>
+
+  <!-- Row 6: odio.love, the entry point -->
+  <rect x="40" y="820" width="1030" height="85" rx="8" class="box-accent"/>
+  <text x="555" y="845" class="label">odio.love · entry point</text>
+  <text x="555" y="869" class="cmd">curl -fsSL https://odio.love/install | bash</text>
+  <text x="555" y="891" class="sub">307 redirects, stable across releases: /install · /manifest.json · /odio.rpi-imager-manifest</text>
 
   <!-- odio.love → odios release (307 redirect), up the right side -->
-  <path d="M 1025 670 L 1025 422 L 985 422" class="line" marker-end="url(#arrow)"/>
-  <text x="1015" y="645" class="flow flow-end">307 redirect</text>
+  <path d="M 1025 820 L 1025 422 L 985 422" class="line" marker-end="url(#arrow)"/>
+  <text x="1015" y="795" class="flow flow-end">307 redirect</text>
 </svg>
