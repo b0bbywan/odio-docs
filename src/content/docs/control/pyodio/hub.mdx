@@ -38,7 +38,7 @@ finally:
 ### What connect does
 
 1. `GET /server` to read the node identity and which [backends](/api/configuration/) are enabled.
-2. A snapshot of every enabled domain: players and their tracklists, audio and its processing features, services, Bluetooth, power capabilities, upgrade status.
+2. A snapshot of every enabled domain: players and their tracklists, audio and its processing features, services, Bluetooth, remote controls, power capabilities, upgrade status.
 3. The SSE stream starts in a background task.
 
 If the node is unreachable, `connect()` raises (see [errors](/control/pyodio/client/#errors)) and releases what it opened. Once connected, the hub never raises because of the network: it reconnects on its own.
@@ -78,11 +78,11 @@ odio.server.os_version      # OS version
 odio.backends.mpris         # True if the MPRIS backend is enabled
 ```
 
-Only the domains whose backend is enabled are populated. On a node with Bluetooth disabled, `odio.bluetooth.devices` stays empty and `odio.bluetooth.powered` is `False`. Check `odio.backends` when your code needs to tell "disabled" apart from "nothing there". The fields are `bluetooth`, `mpris`, `power`, `pulseaudio`, `systemd`, `upgrade` and `zeroconf`.
+Only the domains whose backend is enabled are populated. On a node with Bluetooth disabled, `odio.bluetooth.devices` stays empty and `odio.bluetooth.powered` is `False`. Check `odio.backends` when your code needs to tell "disabled" apart from "nothing there". The fields are `bluetooth`, `input`, `mpris`, `power`, `pulseaudio`, `systemd`, `upgrade` and `zeroconf`.
 
 ## Entities
 
-State is exposed as entity objects: `Player`, `AudioClient`, `AudioOutput`, `ProcessingFeature`, `Service` and `BluetoothDevice`. Collections are read-only mappings keyed by a natural id:
+State is exposed as entity objects: `Player`, `AudioClient`, `AudioOutput`, `ProcessingFeature`, `Service`, `BluetoothDevice` and `InputDevice`. Collections are read-only mappings keyed by a natural id:
 
 | Collection | Key | Example |
 |---|---|---|
@@ -92,6 +92,7 @@ State is exposed as entity objects: `Player`, `AudioClient`, `AudioOutput`, `Pro
 | `odio.audio.processing` | feature name | `"mono"` |
 | `odio.services` | `scope/name` | `"user/mpd.service"` |
 | `odio.bluetooth.devices` | MAC address | `"AA:BB:CC:DD:EE:FF"` |
+| `odio.input.devices` | device node path | `"/dev/input/event0"` |
 
 An entity is created once and updated in place: a reference you keep stays valid and keeps reflecting the server. Each entity exposes its raw model as `.state` (`PlayerState`, `ServiceState`, ...) for fields that have no shortcut property, see the [API reference](/control/pyodio/reference/#models).
 
@@ -116,6 +117,7 @@ unsubscribe()
 | `odio.services` | `ADDED`, `UPDATED`, `REMOVED` | `Service` |
 | `odio.bluetooth` | `UPDATED` | the `Bluetooth` domain itself, when the adapter state changes |
 | `odio.bluetooth` | `DISCOVERED`, `UPDATED` | `BluetoothDevice`, when a device first appears, then on every change |
+| `odio.input` | `ADDED`, `UPDATED`, `REMOVED` | `InputDevice` |
 | `odio.power` | `UPDATED` | the `Power` domain itself |
 | `odio.upgrade` | `UPDATED`, `PROGRESS` | the `Upgrade` domain itself |
 
@@ -338,6 +340,32 @@ await bt.disconnect("AA:BB:CC:DD:EE:FF")
 ```
 
 Devices found during a scan are added to `bt.devices` as they appear, each one firing a `DISCOVERED` change. More on pairing and scanning in the [Bluetooth API](/api/bluetooth/).
+
+## Remote controls
+
+On odio-api 0.18 and later, `odio.input` shows the [remote controls](/api/input/) the node handles (infrared receivers, HDMI-CEC adapters, GPIO buttons, forced devices) and the keys bound to actions. The node runs the actions itself; pyodio only reports them.
+
+```python
+for device in odio.input.devices.values():
+    print(device.path, device.name, device.kind, device.status, device.active)
+
+for binding in odio.input.bindings:
+    print(binding.key, binding.action, binding.unit)   # unit is set for service actions
+```
+
+`device.kind` is `ir`, `cec`, `gpio` or `forced`, and `device.status` is `opening`, `active` or `denied`. A device that is unplugged leaves `odio.input.devices` and fires `REMOVED`, and a hotplugged one fires `ADDED`. `UPDATED` only fires for devices whose state changed, and at each resync.
+
+Key presses are events rather than state, so they have their own listener:
+
+```python
+def on_key(event: pyodio.InputKeyEvent) -> None:
+    if event.pressed:
+        print(f"{event.key} on {event.device} -> {event.action}")
+
+unsubscribe = odio.input.on_key(on_key)
+```
+
+The listener receives one `InputKeyEvent` per press and per release, with `device`, `key`, `code`, `state` (`pressed` or `released`), `pressed` and `action`. The node only publishes keys that have a binding, and never publishes auto-repeat while a key is held. The bindings are read at each snapshot. They only change when odio-api restarts with a new configuration, and the hub resyncs when it reconnects.
 
 ## Power
 
