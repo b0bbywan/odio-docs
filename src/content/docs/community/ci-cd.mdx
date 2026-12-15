@@ -45,10 +45,10 @@ Nothing merges to `main` without the relevant checks running green.
 
 | Piece | Role | Used by |
 |---|---|---|
-| [`release.yml`](https://github.com/b0bbywan/odio-ci/blob/main/.github/workflows/release.yml) | Collects the `.deb`, creates the Release, dispatches odio-apt-repo | odioctl, odio-framebuffer-ui, odio-mympd, odio-qbz, odio-upmpdcli, gstreamer1.0-openaptx |
+| [`release.yml`](https://github.com/b0bbywan/odio-ci/blob/main/.github/workflows/release.yml) | Attaches the build artifacts to a GitHub Release, then its `notify-apt-repo` job dispatches odio-apt-repo | Every repo of the [release chain](#the-component-release-chain) but spotifyd |
 | [`watch-upstream.yml`](https://github.com/b0bbywan/odio-ci/blob/main/.github/workflows/watch-upstream.yml) | Tags each new upstream release | odio-mympd, odio-qbz |
 | [`resolve-version`](https://github.com/b0bbywan/odio-ci/tree/main/actions/resolve-version) | Maps the tag to an upstream tag and a Debian version | odio-mympd |
-| [`check-binary`](https://github.com/b0bbywan/odio-ci/tree/main/actions/check-binary) | ELF checks: arch, ARM baseline, glibc floor | odio-framebuffer-ui, odio-mympd, gstreamer1.0-openaptx |
+| [`check-binary`](https://github.com/b0bbywan/odio-ci/tree/main/actions/check-binary) | ELF checks: arch, ARM baseline, glibc floor | go-mpd-discplayer, odio-framebuffer-ui, odio-mympd, gstreamer1.0-openaptx |
 
 An RC tag like `v2.0.2-rc1` is packaged as `2.0.2~rc1`, which Debian sorts below the final `2.0.2`. Callers pin an exact odio-ci version, bumped by Dependabot.
 
@@ -58,9 +58,9 @@ Eleven repos feed `.deb` into [apt.odio.love](https://apt.odio.love), seven of t
 
 | Repo | Build | Packaging | Deb | Pacman | Docker |
 |---|---|---|---|---|---|
-| [go-odio-api](https://github.com/b0bbywan/go-odio-api) | Go cross-compile | [nfpm](https://nfpm.goreleaser.com/), plus `.rpm` | amd64, arm64, armhf, armv7hf | x86_64, aarch64 | GHCR image: amd64, arm64, armv7 |
+| [go-odio-api](https://github.com/b0bbywan/go-odio-api) | Go cross-compile | [nfpm](https://nfpm.goreleaser.com/), plus `.rpm` | amd64, arm64, armhf | x86_64, aarch64 | GHCR image: amd64, arm64 |
 | [odioctl](https://github.com/b0bbywan/odioctl) | Go | nfpm | amd64, arm64, armhf | x86_64, aarch64 | — |
-| [go-mpd-discplayer](https://github.com/b0bbywan/go-mpd-discplayer) | Go + cgo, ARM in Raspberry Pi OS under QEMU | nfpm | amd64, arm64, armhf, armv7hf | x86_64, aarch64 | — |
+| [go-mpd-discplayer](https://github.com/b0bbywan/go-mpd-discplayer) | Go + cgo, ARM in Raspberry Pi OS under QEMU | nfpm | amd64, arm64, armhf | x86_64, aarch64 | — |
 | [mpd2mpris](https://github.com/b0bbywan/mpd2mpris) | Pure Python | `dpkg-buildpackage`, `makepkg` | all | any | — |
 | [snapclientmpris](https://github.com/b0bbywan/snapclientmpris) | Pure Python | `dpkg-buildpackage`, `makepkg` | all | any | — |
 | [odio-framebuffer-ui](https://github.com/b0bbywan/odio-framebuffer-ui) | Qt 6, per-arch `debian:trixie` builders | `dpkg-buildpackage` + `lintian`, `makepkg` | amd64, arm64 | x86_64, aarch64 | Builder images |
@@ -70,14 +70,14 @@ Eleven repos feed `.deb` into [apt.odio.love](https://apt.odio.love), seven of t
 | [odio-upmpdcli](https://github.com/b0bbywan/odio-upmpdcli) | None | Upstream packages, unchanged | amd64, arm64, armhf, all | — | — |
 | [gstreamer1.0-openaptx](https://github.com/b0bbywan/gstreamer1.0-openaptx) | Debian's `gst-plugins-bad1.0`, `ext/openaptx/` only | nfpm | amd64, arm64, armhf | — | — |
 
-The flow is the same for all of them:
+The flow is the same for all of them; only spotifyd runs steps 3 and 4 in its own workflow rather than odio-ci's:
 
 1. A `v*` tag is pushed, by hand or by an upstream watcher.
 2. `build.yml` produces the `.deb`, and the `.pkg.tar.zst` where there is one.
-3. A GitHub Release is created with every `.deb` attached.
-4. A `repository_dispatch` of type `release-published`, signed with `APT_REPO_TOKEN`, tells [odio-apt-repo](https://github.com/b0bbywan/odio-apt-repo) to rebuild.
+3. odio-ci's [`release.yml`](#shared-ci-plumbing) creates a GitHub Release with every build artifact attached.
+4. Its `notify-apt-repo` job sends a `repository_dispatch` of type `release-published`, signed with `APT_REPO_TOKEN`, telling [odio-apt-repo](https://github.com/b0bbywan/odio-apt-repo) to rebuild.
 
-Every `armhf` package targets ARMv6, so it runs on a Pi 1 or Zero; go-odio-api and go-mpd-discplayer add an ARMv7 build as `armv7hf`. Where armhf is compiled natively rather than cross-compiled, it runs under QEMU, since GitHub's ARM runners can't execute 32-bit ARM code. For odio-qbz that takes hours where amd64 and arm64 take minutes, hence a longer timeout and a build cache.
+Every `armhf` package targets ARMv6, so it runs on any 32-bit Pi, down to a Pi 1 or Zero. Where armhf is compiled natively rather than cross-compiled, it runs under QEMU, since GitHub's ARM runners can't execute 32-bit ARM code. For odio-qbz that takes hours where amd64 and arm64 take minutes, hence a longer timeout and a build cache.
 
 ### Tracking upstream
 
@@ -100,7 +100,7 @@ The `b0bbywan/spotifyd` fork carries CI-only commits, but the source lives in th
 
 - `gh release list` resolves the latest stable and latest prerelease of every repo above. A manual `workflow_dispatch` accepts a version override per repo.
 - Only the `.deb` a previous run didn't fetch are downloaded: `debs/` is cached on the resolved versions, so a rebuild that finds nothing new downloads nothing and the download counters stay honest.
-- [`reprepro`](https://salsa.debian.org/debian/reprepro) assembles two suites, `stable` and `testing`, across `amd64`, `arm64`, `armhf`, and `armv7hf`.
+- [`reprepro`](https://salsa.debian.org/debian/reprepro) assembles two suites, `stable` and `testing`, across `amd64`, `arm64`, and `armhf`.
 - The tree is GPG-signed, written with a `CNAME` for `apt.odio.love`, and deployed to [GitHub Pages](https://pages.github.com/).
 
 A cron reruns it every Monday and Thursday at 04:00 UTC, so a missed dispatch never leaves the repo stale for long, and the `.deb` cache stays inside the seven days after which GitHub evicts it.
@@ -147,7 +147,7 @@ Everything lands on a single [GitHub Release](https://github.com/b0bbywan/odios/
 
 | Secret | Held by | Used for | Scope |
 |---|---|---|---|
-| `APT_REPO_TOKEN` | Repos publishing to apt.odio.love | Dispatching the apt rebuild | PAT limited to `b0bbywan/odio-apt-repo` |
+| `APT_REPO_TOKEN` | Repos publishing to apt.odio.love | Passed to odio-ci's `release.yml`, whose `notify-apt-repo` job dispatches the apt rebuild | PAT limited to `b0bbywan/odio-apt-repo` |
 | `PACMAN_REPO_TOKEN` | odio-apt-repo | Relaying the dispatch to odio-pacman-repo | Fine-grained, that repo only, `Actions: write` |
 | `GPG_PRIVATE_KEY` | odio-apt-repo, odio-pacman-repo | Signing what `apt` and `pacman` verify | One key per repository |
 | `RELEASE_PAT` | odio-mympd, odio-qbz | Passed to [odio-ci's `watch-upstream.yml`](#shared-ci-plumbing), so its tag triggers the build | PAT with push access |

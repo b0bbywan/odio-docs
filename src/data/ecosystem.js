@@ -128,7 +128,7 @@ export const ecosystemProjects = [
   {
     name: 'odio-ci',
     family: 'install',
-    desc: 'Shared CI plumbing for the packaging repos. Reusable workflows, composite actions and pinned base images behind odio-qbz and odio-mympd; each repo keeps its own build.',
+    desc: 'Shared CI plumbing for the packaging repos. The reusable release workflow every repo publishing to apt.odio.love goes through, upstream watchers, composite actions and pinned base images; each repo keeps its own build.',
     url: 'https://github.com/b0bbywan/odio-ci',
     live: null,
     tech: { label: 'GitHub Actions', color: '#2088FF' },

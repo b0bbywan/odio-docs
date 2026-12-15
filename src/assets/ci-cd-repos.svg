@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="600" viewBox="0 0 1400 600" font-family="system-ui, -apple-system, sans-serif" role="img" aria-label="odio repositories in three columns: the repos, the channel that ships them, and where they run. In-house and third-party packages ship as .deb through odio-apt-repo on apt.odio.love to the odio node, and seven of them as .pkg.tar.zst through odio-pacman-repo on pacman.odio.love to Arch Linux hosts; odios ships its installer and Pi images through a GitHub Release, which odio.love redirects to; odio.love, odio-docs and odio-pwa are served by Vercel, the PWA running entirely in the browser and talking to the node over the LAN; odio-ha and pyodio ship through the Home Assistant Marketplace and PyPI and run in Home Assistant, which also talks to the node over HTTP.">
+<svg xmlns="http://www.w3.org/2000/svg" width="1560" height="600" viewBox="0 0 1560 600" font-family="system-ui, -apple-system, sans-serif" role="img" aria-label="odio repositories in three columns: the repos, the channel that ships them, and where they run. In-house and third-party packages go through odio-ci's shared release workflow and notify-apt-repo, then ship as .deb through odio-apt-repo on apt.odio.love to the odio node, and seven of them as .pkg.tar.zst through odio-pacman-repo on pacman.odio.love to Arch Linux hosts; odios ships its installer and Pi images through a GitHub Release, which odio.love redirects to; odio.love, odio-docs and odio-pwa are served by Vercel, the PWA running entirely in the browser and talking to the node over the LAN; odio-ha and pyodio ship through the Home Assistant Marketplace and PyPI and run in Home Assistant, which also talks to the node over HTTP.">
   <defs>
     <marker id="arrow" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto">
       <path d="M0,0 L0,6 L9,3 z" fill="#5ab81e"/>
@@ -25,8 +25,8 @@
 
   <!-- Column headers -->
   <text x="250" y="35" class="col">REPOS</text>
-  <text x="740" y="35" class="col">SHIPPED THROUGH</text>
-  <text x="1190" y="35" class="col">RUNS ON</text>
+  <text x="900" y="35" class="col">SHIPPED THROUGH</text>
+  <text x="1350" y="35" class="col">RUNS ON</text>
 
   <!-- ===== Column 1: repos ===== -->
   <rect x="30" y="55" width="440" height="120" rx="8" class="repo"/>
@@ -40,9 +40,6 @@
   <text x="250" y="213" class="name">Third-party packaging</text>
   <text x="250" y="235" class="item">spotifyd · odio-mympd · odio-qbz</text>
   <text x="250" y="252" class="item">odio-upmpdcli · gstreamer1.0-openaptx</text>
-
-  <rect x="30" y="288" width="440" height="24" rx="12" class="lib"/>
-  <text x="250" y="304" class="tag">odio-ci · shared release workflows and binary checks</text>
 
   <rect x="30" y="330" width="440" height="45" rx="8" class="repo"/>
   <text x="250" y="349" class="name">odios</text>
@@ -60,87 +57,95 @@
   <text x="250" y="534" class="name">odio-ha · pyodio</text>
   <text x="250" y="551" class="tag">Home Assistant integration on its async Python client</text>
 
+  <!-- ===== odio-ci: shared release plumbing of the packages ===== -->
+  <rect x="515" y="55" width="150" height="225" rx="8" class="lib"/>
+  <text x="590" y="130" class="name">odio-ci</text>
+  <text x="590" y="152" class="item">release.yml</text>
+  <text x="590" y="168" class="tag">creates the Release</text>
+  <text x="590" y="182" class="tag">notify-apt-repo</text>
+  <text x="590" y="206" class="item">watch-upstream</text>
+  <text x="590" y="222" class="item">check-binary</text>
+
   <!-- ===== Column 2: channels ===== -->
-  <rect x="580" y="55" width="320" height="70" rx="8" class="channel"/>
-  <text x="740" y="78" class="name">odio-pacman-repo</text>
-  <text x="740" y="97" class="item">pacman.odio.love on GitHub Pages</text>
-  <text x="740" y="114" class="item">x86_64 + aarch64 · GPG-signed</text>
+  <rect x="740" y="55" width="320" height="70" rx="8" class="channel"/>
+  <text x="900" y="78" class="name">odio-pacman-repo</text>
+  <text x="900" y="97" class="item">pacman.odio.love on GitHub Pages</text>
+  <text x="900" y="114" class="item">x86_64 + aarch64 · GPG-signed</text>
 
-  <rect x="580" y="140" width="320" height="80" rx="8" class="channel"/>
-  <text x="740" y="165" class="name">odio-apt-repo</text>
-  <text x="740" y="185" class="item">apt.odio.love on GitHub Pages</text>
-  <text x="740" y="202" class="item">reprepro · GPG-signed</text>
+  <rect x="740" y="140" width="320" height="80" rx="8" class="channel"/>
+  <text x="900" y="165" class="name">odio-apt-repo</text>
+  <text x="900" y="185" class="item">apt.odio.love on GitHub Pages</text>
+  <text x="900" y="202" class="item">reprepro · GPG-signed</text>
 
-  <rect x="580" y="320" width="320" height="65" rx="8" class="channel"/>
-  <text x="740" y="345" class="name">GitHub Release</text>
-  <text x="740" y="365" class="item">odios installer · Pi images · Imager manifests</text>
+  <rect x="740" y="320" width="320" height="65" rx="8" class="channel"/>
+  <text x="900" y="345" class="name">GitHub Release</text>
+  <text x="900" y="365" class="item">odios installer · Pi images · Imager manifests</text>
 
-  <rect x="580" y="415" width="320" height="85" rx="8" class="channel"/>
-  <text x="740" y="437" class="name">Vercel</text>
-  <text x="740" y="457" class="item">odio.love · docs.odio.love</text>
-  <text x="740" y="474" class="item">pwa.odio.love (static files only)</text>
+  <rect x="740" y="415" width="320" height="85" rx="8" class="channel"/>
+  <text x="900" y="437" class="name">Vercel</text>
+  <text x="900" y="457" class="item">odio.love · docs.odio.love</text>
+  <text x="900" y="474" class="item">pwa.odio.love (static files only)</text>
 
-  <rect x="580" y="510" width="320" height="60" rx="8" class="channel"/>
-  <text x="740" y="533" class="name">HA Marketplace · PyPI</text>
-  <text x="740" y="552" class="item">odio-ha · pyodio · mpd2mpris · snapclientmpris</text>
+  <rect x="740" y="510" width="320" height="60" rx="8" class="channel"/>
+  <text x="900" y="533" class="name">HA Marketplace · PyPI</text>
+  <text x="900" y="552" class="item">odio-ha · pyodio · mpd2mpris · snapclientmpris</text>
 
   <!-- Repos → channels -->
-  <path d="M 470 115 L 520 115" class="edge"/>
-  <path d="M 470 235 L 520 235" class="edge"/>
-  <path d="M 520 90 L 520 235" class="edge"/>
-  <path d="M 520 90 L 575 90" class="edge" marker-end="url(#arrow)"/>
-  <text x="548" y="83" class="edge-label">.pkg.tar.zst</text>
-  <path d="M 520 180 L 575 180" class="edge" marker-end="url(#arrow)"/>
-  <text x="548" y="173" class="edge-label">.deb</text>
+  <path d="M 470 115 L 510 115" class="edge" marker-end="url(#arrow)"/>
+  <path d="M 470 235 L 510 235" class="edge" marker-end="url(#arrow)"/>
+  <path d="M 665 90 L 735 90" class="edge" marker-end="url(#arrow)"/>
+  <text x="700" y="83" class="edge-label">.pkg.tar.zst</text>
+  <path d="M 665 180 L 735 180" class="edge" marker-end="url(#arrow)"/>
+  <text x="700" y="173" class="edge-label">.deb</text>
 
-  <path d="M 470 352 L 575 352" class="edge" marker-end="url(#arrow)"/>
-  <path d="M 470 412 L 525 412 L 525 440 L 575 440" class="edge" marker-end="url(#arrow)"/>
-  <path d="M 470 472 L 575 472" class="edge" marker-end="url(#arrow)"/>
-  <path d="M 470 537 L 575 537" class="edge" marker-end="url(#arrow)"/>
+  <path d="M 470 352 L 735 352" class="edge" marker-end="url(#arrow)"/>
+  <path d="M 470 412 L 685 412 L 685 440 L 735 440" class="edge" marker-end="url(#arrow)"/>
+  <path d="M 470 472 L 735 472" class="edge" marker-end="url(#arrow)"/>
+  <path d="M 470 537 L 735 537" class="edge" marker-end="url(#arrow)"/>
 
   <!-- odio.love → GitHub Release -->
-  <path d="M 620 415 L 620 390" class="edge" marker-end="url(#arrow)"/>
-  <text x="630" y="406" class="edge-label start">307 redirect</text>
+  <path d="M 780 415 L 780 390" class="edge" marker-end="url(#arrow)"/>
+  <text x="790" y="406" class="edge-label start">307 redirect</text>
 
   <!-- ===== Column 3: where it runs ===== -->
-  <rect x="1010" y="55" width="360" height="65" rx="8" class="target"/>
-  <text x="1190" y="81" class="name">Arch Linux host</text>
-  <text x="1190" y="100" class="tag">x86_64 or aarch64</text>
+  <rect x="1170" y="55" width="360" height="65" rx="8" class="target"/>
+  <text x="1350" y="81" class="name">Arch Linux host</text>
+  <text x="1350" y="100" class="tag">x86_64 or aarch64</text>
 
-  <rect x="1010" y="140" width="360" height="245" rx="8" class="target"/>
-  <text x="1190" y="245" class="name">odio node</text>
-  <text x="1190" y="267" class="item">odio-api · players · MPRIS bridges</text>
-  <text x="1190" y="284" class="item">installed and upgraded by odios</text>
+  <rect x="1170" y="140" width="360" height="245" rx="8" class="target"/>
+  <text x="1350" y="245" class="name">odio node</text>
+  <text x="1350" y="267" class="item">odio-api · players · MPRIS bridges</text>
+  <text x="1350" y="284" class="item">installed and upgraded by odios</text>
 
-  <rect x="1010" y="425" width="290" height="65" rx="8" class="target"/>
-  <text x="1155" y="450" class="name">your browser</text>
-  <text x="1155" y="468" class="tag">runs odio-pwa, no server involved</text>
+  <rect x="1170" y="425" width="290" height="65" rx="8" class="target"/>
+  <text x="1315" y="450" class="name">your browser</text>
+  <text x="1315" y="468" class="tag">runs odio-pwa, no server involved</text>
 
-  <rect x="1010" y="510" width="360" height="60" rx="8" class="target"/>
-  <text x="1190" y="533" class="name">Home Assistant</text>
-  <text x="1190" y="552" class="tag">odio-ha + pyodio</text>
+  <rect x="1170" y="510" width="360" height="60" rx="8" class="target"/>
+  <text x="1350" y="533" class="name">Home Assistant</text>
+  <text x="1350" y="552" class="tag">odio-ha + pyodio</text>
 
   <!-- Channels → targets -->
-  <path d="M 900 90 L 1005 90" class="edge" marker-end="url(#arrow)"/>
-  <text x="952" y="83" class="edge-label">pacman -Syu</text>
+  <path d="M 1060 90 L 1165 90" class="edge" marker-end="url(#arrow)"/>
+  <text x="1112" y="83" class="edge-label">pacman -Syu</text>
 
-  <path d="M 900 180 L 1005 180" class="edge" marker-end="url(#arrow)"/>
-  <text x="952" y="173" class="edge-label">apt install</text>
+  <path d="M 1060 180 L 1165 180" class="edge" marker-end="url(#arrow)"/>
+  <text x="1112" y="173" class="edge-label">apt install</text>
 
-  <path d="M 900 352 L 1005 352" class="edge" marker-end="url(#arrow)"/>
-  <text x="952" y="332" class="edge-label">curl | bash</text>
-  <text x="952" y="345" class="edge-label">or Pi Imager</text>
+  <path d="M 1060 352 L 1165 352" class="edge" marker-end="url(#arrow)"/>
+  <text x="1112" y="332" class="edge-label">curl | bash</text>
+  <text x="1112" y="345" class="edge-label">or Pi Imager</text>
 
-  <path d="M 900 457 L 1005 457" class="edge" marker-end="url(#arrow)"/>
-  <text x="952" y="450" class="edge-label">static files</text>
+  <path d="M 1060 457 L 1165 457" class="edge" marker-end="url(#arrow)"/>
+  <text x="1112" y="450" class="edge-label">static files</text>
 
-  <path d="M 900 540 L 1005 540" class="edge" marker-end="url(#arrow)"/>
-  <text x="952" y="533" class="edge-label">install</text>
+  <path d="M 1060 540 L 1165 540" class="edge" marker-end="url(#arrow)"/>
+  <text x="1112" y="533" class="edge-label">install</text>
 
   <!-- Runtime: browser and Home Assistant talk to the node -->
-  <path d="M 1155 425 L 1155 390" class="edge-runtime" marker-end="url(#arrow-runtime)"/>
-  <text x="1163" y="411" class="edge-label-runtime start">HTTP on the LAN</text>
+  <path d="M 1315 425 L 1315 390" class="edge-runtime" marker-end="url(#arrow-runtime)"/>
+  <text x="1323" y="411" class="edge-label-runtime start">HTTP on the LAN</text>
 
-  <path d="M 1335 510 L 1335 390" class="edge-runtime" marker-end="url(#arrow-runtime)"/>
-  <text x="1343" y="455" class="edge-label-runtime start">HTTP</text>
+  <path d="M 1495 510 L 1495 390" class="edge-runtime" marker-end="url(#arrow-runtime)"/>
+  <text x="1503" y="455" class="edge-label-runtime start">HTTP</text>
 </svg>
