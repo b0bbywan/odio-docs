@@ -82,6 +82,7 @@ export const sidebar = [
 			{ label: 'NAS', slug: 'guides/use-case-nas' },
 			{ label: 'Phone & Tablet', slug: 'guides/use-case-phone' },
 			{ label: 'Navidrome', slug: 'guides/navidrome' },
+			{ label: 'Jellyfin', slug: 'guides/jellyfin' },
 			{ label: 'Music Assistant', slug: 'guides/music-assistant' },
 		],
 	},
