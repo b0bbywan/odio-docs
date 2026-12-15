@@ -1,0 +1,35 @@
+---
+title: How to play your Jellyfin library on odio
+description: Play a Jellyfin music library on odio nodes with JellyBox casting over DLNA, AirPlay from iOS, or the Jellyfin DLNA plugin with a UPnP control point app.
+howto: true
+---
+
+import { Aside } from '@astrojs/starlight/components';
+
+[Jellyfin](https://jellyfin.org/) is a free, open-source media server. Its music library can reach an odio node through protocols odio already speaks, no Jellyfin-specific component is needed on the node. This page grew out of [discussion #66](https://github.com/b0bbywan/odios/discussions/66).
+
+<Aside type="caution">
+This page is theoretical, based on each project's documentation. None of it has been tested against odio yet. Feedback from users welcome.
+</Aside>
+
+## JellyBox, casting over DLNA
+
+[JellyBox](https://jellybox.app/) is an open-source (AGPL-3.0, [source](https://github.com/avdept/JellyBoxPlayer)) music client for Jellyfin, Emby and Navidrome, on iOS, Android, Android TV, macOS, Windows and Linux. It can [cast to DLNA/UPnP renderers](https://github.com/avdept/JellyBoxPlayer#readme), acting as the control point itself, so the odio node should show up as a target through [upmpdcli](/guides/dlna/) without any plugin on the Jellyfin server.
+
+On phones, JellyBox only casts to renderers that hold their own queue, since the OS puts the app to sleep and it can't keep sending the next track ([issue #557](https://github.com/avdept/JellyBoxPlayer/issues/557)). upmpdcli qualifies: it exposes MPD's queue through its OpenHome Playlist service, which JellyBox [detects as a queue-holding renderer](https://github.com/avdept/JellyBoxPlayer/blob/main/packages/optional_features/lib/src/upnp_quirks/device_queue.dart). The desktop apps send one track at a time and work with any renderer.
+
+## AirPlay from iOS
+
+On iPhone and iPad, any Jellyfin client can use the system AirPlay picker, and odio receives AirPlay through [shairport-sync](/guides/airplay/). This covers clients without their own casting, like [Fintunes](https://www.fintunes.app/). Android has no equivalent, its system cast is Chromecast, which odio can't receive.
+
+## Jellyfin DLNA plugin and a UPnP control point
+
+The [Jellyfin DLNA plugin](https://github.com/jellyfin/jellyfin-plugin-dlna) exposes the library as a DLNA server. Browse it from [BubbleDS Next](https://play.google.com/store/apps/details?id=com.bubblesoft.android.bubbleds2) or [BubbleUPnP](https://play.google.com/store/apps/details?id=com.bubblesoft.android.bubbleupnp) and play to the odio node like any other [DLNA source](/guides/dlna/).
+
+## From a Linux desktop
+
+On a Linux machine running PulseAudio or PipeWire, any Jellyfin client, desktop JellyBox or the web interface, can play locally and have its audio routed to the node over [PulseAudio TCP](/guides/network-audio/). Nothing Jellyfin-specific, see the [Desktop & Laptop use case](/guides/use-case-desktop/).
+
+<Aside type="note">
+If you play Jellyfin on odio, whichever route you use, share what works in [the discussions](https://github.com/b0bbywan/odios/discussions).
+</Aside>
