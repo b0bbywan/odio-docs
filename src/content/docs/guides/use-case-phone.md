@@ -30,6 +30,10 @@ Install the [odio App](https://pwa.odio.love) on your phone, add your nodes by h
 
 Use [BubbleDS Next](https://play.google.com/store/apps/details?id=com.bubblesoft.android.bubbleds2) (free, works with odio via OpenHome) or [BubbleUPnP](https://play.google.com/store/apps/details?id=com.bubblesoft.android.bubbleupnp) (some features paid) to browse a DLNA server on your network, your NAS for example, and direct playback to the odio node as a [DLNA renderer](/guides/dlna/). With [Tidal or Qobuz](/guides/tidal-qobuz/) configured, you can also browse and stream cloud libraries. If you know a good open-source alternative, [let us know](https://github.com/b0bbywan/odios/discussions).
 
+### JellyBox
+
+If your library lives on a Jellyfin, Emby or Navidrome server, [JellyBox](https://jellybox.app/) is an open-source client that can cast to the odio node over DLNA. Untested yet, see the [Jellyfin guide](/guides/jellyfin/) for details.
+
 ### Home Assistant
 
 The [Home Assistant companion app](https://companion.home-assistant.io/) gives you full control over every odio node, media players, Bluetooth, services, power, with real-time updates. Nodes are [auto-discovered](/control/home-assistant/), no manual IP configuration needed.

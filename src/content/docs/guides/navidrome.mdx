@@ -16,6 +16,10 @@ This assumes a Linux client running PulseAudio, or PipeWire with `pipewire-pulse
 
 This is the [Desktop & Laptop use case](/guides/use-case-desktop/) applied to Navidrome, nothing Navidrome-specific, any application on a machine routed to an odio node behaves the same way.
 
+## JellyBox, casting over DLNA
+
+[JellyBox](https://jellybox.app/navidrome) connects to Navidrome through the Subsonic API and casts to DLNA renderers, so it should be able to play to the odio node through [upmpdcli](/guides/dlna/), with no Navidrome-side configuration. Untested so far, see the [Jellyfin guide](/guides/jellyfin/#jellybox-casting-over-dlna) for how it handles the queue on phones.
+
 ## Jukebox mode
 
 Navidrome's [jukebox mode](https://www.navidrome.org/docs/usage/features/jukebox/) plays audio through a local `mpv` process on the Navidrome host instead of streaming to the browser. Pointed at an odio node via PulseAudio TCP, Navidrome becomes a full-fledged music server that drives the node's DAC directly, remote-controlled from any Subsonic-compatible client.
