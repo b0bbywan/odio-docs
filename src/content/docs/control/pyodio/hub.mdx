@@ -115,6 +115,7 @@ unsubscribe()
 | `odio.services` | `ADDED`, `UPDATED`, `REMOVED` | `Service` |
 | `odio.bluetooth` | `UPDATED` | the `Bluetooth` domain itself, when the adapter state changes |
 | `odio.bluetooth` | `DISCOVERED`, `UPDATED` | `BluetoothDevice`, when a device first appears, then on every change |
+| `odio.power` | `UPDATED` | the `Power` domain itself |
 | `odio.upgrade` | `UPDATED`, `PROGRESS` | the `Upgrade` domain itself |
 
 The constants are importable from `pyodio` (`pyodio.ADDED`, `pyodio.POSITION`, ...) and are plain strings (`"added"`, `"position"`, ...).
@@ -330,6 +331,17 @@ if odio.power.can_power_off:
 ```
 
 The capabilities are read at each snapshot and are `False` when the [power backend](/api/power/) is disabled or unavailable.
+
+On odio-api 0.18.2 and later, the hub also tracks whether the node [needs a reboot](/api/power/#reboot-required), for example after an upgrade:
+
+```python
+odio.power.reboot_required      # True when a reboot is pending
+odio.power.reboot_required_by   # packages that asked for it, such as ["linux-image-rpi-v8"]
+
+odio.power.on_change(lambda change, power: print("reboot required:", power.reboot_required))
+```
+
+The flag is updated live and fires `UPDATED` on `odio.power.on_change`. It stays `False` on older servers, and when the reboot-required check is off.
 
 ## Upgrades
 

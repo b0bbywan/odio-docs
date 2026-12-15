@@ -58,7 +58,7 @@ Stateful client kept in sync over SSE. See [Live state with OdioHub](/control/py
 | `audio: Audio` | Audio server, clients, outputs |
 | `services: Services` | systemd units |
 | `bluetooth: Bluetooth` | Bluetooth adapter and devices |
-| `power: Power` | Power capabilities and actions |
+| `power: Power` | Power capabilities, pending reboot, actions |
 | `upgrade: Upgrade` | Upgrade status and actions |
 | `on_event(listener) -> unsubscribe` | `listener(event: OdioEvent)` for every SSE event |
 | `on_connection_change(listener) -> unsubscribe` | `listener(connected: bool)` on stream up and down |
@@ -200,8 +200,11 @@ Read-only mapping of `Service` by `scope/name`.
 | Member | Description |
 |---|---|
 | `can_reboot: bool`, `can_power_off: bool` | Capabilities, `False` when unknown |
+| `reboot_required: bool` | The node needs a reboot, `False` when unknown |
+| `reboot_required_by: list[str]` | Packages that asked for the reboot |
 | `capabilities: PowerCapabilities \| None` | Raw model |
 | `async reboot()`, `power_off()` | Power actions |
+| `on_change(listener) -> unsubscribe` | `listener(UPDATED, power)` |
 
 ## Upgrade
 
@@ -275,7 +278,7 @@ Dataclasses returned by `OdioClient` and held in each entity's `state`. All pars
 
 ### PowerCapabilities
 
-`reboot`, `power_off: bool`.
+`reboot`, `power_off`, `reboot_required: bool`, `reboot_required_by: list[str]`. Also the payload of the `power.updated` event.
 
 ### PlayerState
 
