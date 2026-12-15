@@ -58,6 +58,7 @@ Stateful client kept in sync over SSE. See [Live state with OdioHub](/control/py
 | `audio: Audio` | Audio server, clients, outputs, processing |
 | `services: Services` | systemd units |
 | `bluetooth: Bluetooth` | Bluetooth adapter and devices |
+| `input: Input` | Remote-control devices, key bindings and presses |
 | `power: Power` | Power capabilities, pending reboot, actions |
 | `upgrade: Upgrade` | Upgrade status and actions |
 | `on_event(listener) -> unsubscribe` | `listener(event: OdioEvent)` for every SSE event |
@@ -207,6 +208,26 @@ Read-only mapping of `Service` by `scope/name`.
 | `state: BluetoothDeviceState` | Raw model, with `bonded` and `trusted` |
 | `async connect()`, `disconnect()` | Connect or disconnect this device |
 
+## Input
+
+| Member | Description |
+|---|---|
+| `devices: Mapping[str, InputDevice]` | Handled devices by node path |
+| `bindings: list[InputBinding]` | Effective key bindings, defaults and overrides merged |
+| `on_change(listener) -> unsubscribe` | `listener(change, device)`, changes `ADDED`, `UPDATED`, `REMOVED` |
+| `on_key(listener) -> unsubscribe` | `listener(event: InputKeyEvent)` for each bound key pressed or released |
+
+### InputDevice
+
+| Member | Description |
+|---|---|
+| `path: str` | Device node, the key in `input.devices` |
+| `name: str` | Device name |
+| `kind: str` | An `InputDeviceKind` value |
+| `status: str` | An `InputDeviceStatus` value |
+| `active: bool` | Status is `active` |
+| `state: InputDeviceState` | Raw model |
+
 ## Power
 
 | Member | Description |
@@ -286,7 +307,7 @@ Dataclasses returned by `OdioClient` and held in each entity's `state`. All pars
 
 ### Backends
 
-`bluetooth`, `mpris`, `power`, `pulseaudio`, `systemd`, `upgrade`, `zeroconf: bool`.
+`bluetooth`, `input`, `mpris`, `power`, `pulseaudio`, `systemd`, `upgrade`, `zeroconf: bool`.
 
 ### PowerCapabilities
 
@@ -347,6 +368,18 @@ Properties: `app_name`, `is_playing`, `title`, `artist`, `album`, `art_url`, `tr
 
 `BluetoothDeviceState`: `address`, `name: str`, `paired`, `bonded`, `trusted`, `connected: bool`.
 
+### InputStatus, InputDeviceState and InputBinding
+
+`InputStatus`: `devices: list[InputDeviceState]`, `bindings: list[InputBinding]`.
+
+`InputDeviceState`: `path`, `name`, `kind: str`, `status: str` (an `InputDeviceStatus`, from the JSON `state` key).
+
+`InputBinding`: `key`, `action`, `unit: str`. `unit` is empty except for service actions.
+
+### InputKeyEvent
+
+`device`, `key: str`, `code: int`, `state: str` (a `KeyState`), `action: str`. Property `pressed`.
+
 ### UpgradeStatus and UpgradeRunState
 
 `UpgradeStatus`: `current`, `latest: str`, `upgrade_available: bool`, `checked_at: datetime | None`, `extra: dict`, `run: UpgradeRunState`, `can_check`, `can_upgrade: bool`.
@@ -362,6 +395,9 @@ String enums, comparable with plain strings.
 | `PlaybackStatus` | `PLAYING = "Playing"`, `PAUSED = "Paused"`, `STOPPED = "Stopped"` |
 | `LoopStatus` | `NONE = "None"`, `TRACK = "Track"`, `PLAYLIST = "Playlist"` |
 | `ServiceScope` | `SYSTEM = "system"`, `USER = "user"` |
+| `InputDeviceKind` | `IR = "ir"`, `CEC = "cec"`, `GPIO = "gpio"`, `FORCED = "forced"` |
+| `InputDeviceStatus` | `OPENING = "opening"`, `ACTIVE = "active"`, `DENIED = "denied"` |
+| `KeyState` | `PRESSED = "pressed"`, `RELEASED = "released"` |
 | `ProcessingStatus` | `DISABLED = "disabled"`, `ACTIVE = "active"`, `ERROR = "error"` |
 | `UpgradeRunStateValue` | `IDLE = "idle"`, `RUNNING = "running"`, `FAILED = "failed"` |
 

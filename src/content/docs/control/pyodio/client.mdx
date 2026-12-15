@@ -128,6 +128,14 @@ The [processing](/api/pulseaudio/#processing) routes only exist when the node ha
 | `bluetooth_connect(address)` | `POST /bluetooth/connect` | `None` |
 | `bluetooth_disconnect(address)` | `POST /bluetooth/disconnect` | `None` |
 
+### Input
+
+| Method | Request | Returns |
+|---|---|---|
+| `get_input()` | `GET /input` | `InputStatus` |
+
+The route exists only when the [input backend](/api/input/) is enabled (odio-api 0.18 and later), and answers `404` otherwise.
+
 ### Upgrades
 
 | Method | Request | Returns |
