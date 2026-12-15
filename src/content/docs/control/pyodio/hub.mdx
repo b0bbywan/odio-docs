@@ -38,7 +38,7 @@ finally:
 ### What connect does
 
 1. `GET /server` to read the node identity and which [backends](/api/configuration/) are enabled.
-2. A snapshot of every enabled domain: players and their tracklists, audio, services, Bluetooth, power capabilities, upgrade status.
+2. A snapshot of every enabled domain: players and their tracklists, audio and its processing features, services, Bluetooth, power capabilities, upgrade status.
 3. The SSE stream starts in a background task.
 
 If the node is unreachable, `connect()` raises (see [errors](/control/pyodio/client/#errors)) and releases what it opened. Once connected, the hub never raises because of the network: it reconnects on its own.
@@ -82,13 +82,14 @@ Only the domains whose backend is enabled are populated. On a node with Bluetoot
 
 ## Entities
 
-State is exposed as entity objects: `Player`, `AudioClient`, `AudioOutput`, `Service` and `BluetoothDevice`. Collections are read-only mappings keyed by a natural id:
+State is exposed as entity objects: `Player`, `AudioClient`, `AudioOutput`, `ProcessingFeature`, `Service` and `BluetoothDevice`. Collections are read-only mappings keyed by a natural id:
 
 | Collection | Key | Example |
 |---|---|---|
 | `odio.players` | MPRIS bus name | `"org.mpris.MediaPlayer2.spotifyd"` |
 | `odio.audio.clients` | stream name | `"Playback Stream"` |
 | `odio.audio.outputs` | sink name | `"alsa_output.pci-0000_00_1f.3.analog-stereo"` |
+| `odio.audio.processing` | feature name | `"mono"` |
 | `odio.services` | `scope/name` | `"user/mpd.service"` |
 | `odio.bluetooth.devices` | MAC address | `"AA:BB:CC:DD:EE:FF"` |
 
@@ -111,7 +112,7 @@ unsubscribe()
 | Domain | Change kinds | Object passed |
 |---|---|---|
 | `odio.players` | `ADDED`, `UPDATED`, `REMOVED`, `POSITION`, `TRACKLIST` | `Player` |
-| `odio.audio` | `ADDED`, `UPDATED`, `REMOVED` | `AudioClient` or `AudioOutput` |
+| `odio.audio` | `ADDED`, `UPDATED`, `REMOVED` | `AudioClient`, `AudioOutput` or `ProcessingFeature` |
 | `odio.services` | `ADDED`, `UPDATED`, `REMOVED` | `Service` |
 | `odio.bluetooth` | `UPDATED` | the `Bluetooth` domain itself, when the adapter state changes |
 | `odio.bluetooth` | `DISCOVERED`, `UPDATED` | `BluetoothDevice`, when a device first appears, then on every change |
@@ -273,6 +274,24 @@ await odio.audio.outputs["alsa_output.usb-dac"].make_default()
 - Volumes are between `0.0` and `1.0`. A value out of range raises `ValueError` before any request is sent.
 
 The API can only *toggle* mute. `set_muted(True)` / `set_muted(False)` compares with the live state and toggles only when needed, which makes it safe to call repeatedly. `toggle_mute()` is available on the master, clients and outputs.
+
+### Processing
+
+On odio-api 0.19 and later, `odio.audio.processing` holds the [processing features](/api/pulseaudio/#processing) the node has configured: `mono`, `network_sink` and `zeroconf_discover`. It stays empty when none is configured, or on an older server.
+
+```python
+mono = odio.audio.processing.get("mono")
+if mono is not None:
+    print(mono.status)   # "active", "disabled" or "error"
+    print(mono.active)
+    print(mono.error)    # why it is in error, empty otherwise
+
+    await mono.enable()
+    await mono.disable()
+    await mono.set_enabled(True)
+```
+
+Feature changes fire `UPDATED` on `odio.audio.on_change`, like clients and outputs. A feature removed from the node configuration fires `REMOVED` at the next resync. Turning `mono` on or off also moves the default output, which arrives as output changes.
 
 ## Services
 
