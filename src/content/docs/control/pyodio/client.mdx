@@ -90,10 +90,15 @@ Path parameters (bus names, sink names, unit names, track ids) are URL-encoded f
 | `set_output_volume(name, volume)` | `POST /audio/outputs/{name}/volume` | `None` |
 | `toggle_output_mute(name)` | `POST /audio/outputs/{name}/mute` | `None` |
 | `set_default_output(name)` | `POST /audio/outputs/{name}/default` | `None` |
+| `get_audio_processing()` | `GET /audio/processing` | `list[ProcessingFeatureState]` |
+| `enable_processing(feature)` | `POST /audio/processing/{feature}/enable` | `None` |
+| `disable_processing(feature)` | `POST /audio/processing/{feature}/disable` | `None` |
 
 Volumes are between `0.0` and `1.0`: the audio volume methods raise `ValueError` on anything else, before sending a request. Mute can only be toggled, the hub's `set_muted()` builds on these toggles.
 
-`get_audio()` returns clients and outputs in one call. On servers without `GET /audio`, it falls back to the individual endpoints, and an endpoint missing there yields an empty list.
+`get_audio()` returns clients, outputs and processing features in one call. On servers without `GET /audio`, it falls back to the individual endpoints, and an endpoint missing there yields an empty list.
+
+The [processing](/api/pulseaudio/#processing) routes only exist when the node has at least one feature configured (odio-api 0.19 and later). Otherwise they answer `404`, and `get_audio()` returns an empty `processing` list. An unknown feature also answers `404`.
 
 ### Services
 

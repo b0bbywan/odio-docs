@@ -55,7 +55,7 @@ Stateful client kept in sync over SSE. See [Live state with OdioHub](/control/py
 | `connected: bool` | Whether the event stream is up |
 | `client: OdioClient` | The underlying REST client |
 | `players: Players` | MPRIS players |
-| `audio: Audio` | Audio server, clients, outputs |
+| `audio: Audio` | Audio server, clients, outputs, processing |
 | `services: Services` | systemd units |
 | `bluetooth: Bluetooth` | Bluetooth adapter and devices |
 | `power: Power` | Power capabilities, pending reboot, actions |
@@ -123,11 +123,12 @@ Read-only mapping of `Player` by bus name.
 | `default_output: AudioOutput \| None` | The default sink |
 | `clients: Mapping[str, AudioClient]` | Application streams by name |
 | `outputs: Mapping[str, AudioOutput]` | Output devices by sink name |
+| `processing: Mapping[str, ProcessingFeature]` | Processing features by name, empty when none is configured |
 | `server: AudioServerState \| None` | Raw master state from the last snapshot |
 | `async set_volume(volume: float)` | Master volume. `ValueError` out of `[0, 1]`. |
 | `async toggle_mute()` | Toggle master mute |
 | `async set_muted(muted: bool)` | Reach a master mute state, toggling only if needed |
-| `on_change(listener) -> unsubscribe` | `listener(change, client_or_output)`, changes `ADDED`, `UPDATED`, `REMOVED` |
+| `on_change(listener) -> unsubscribe` | `listener(change, entity)` with an `AudioClient`, `AudioOutput` or `ProcessingFeature`, changes `ADDED`, `UPDATED`, `REMOVED` |
 
 ### AudioClient
 
@@ -152,6 +153,17 @@ Read-only mapping of `Player` by bus name.
 | `state: AudioOutputState` | Raw model |
 | `async set_volume(volume)`, `toggle_mute()`, `set_muted(muted)` | Output volume and mute |
 | `async make_default()` | Make it the default output |
+
+### ProcessingFeature
+
+| Member | Description |
+|---|---|
+| `name: str` | `"mono"`, `"network_sink"` or `"zeroconf_discover"`, the key in `audio.processing` |
+| `status: str` | A `ProcessingStatus` value |
+| `active: bool` | Status is `active` |
+| `error: str` | Why the status is `error`, empty otherwise |
+| `state: ProcessingFeatureState` | Raw model |
+| `async enable()`, `disable()`, `set_enabled(enabled)` | Turn the feature on or off |
 
 ## Services
 
@@ -309,7 +321,7 @@ Properties: `app_name`, `is_playing`, `title`, `artist`, `album`, `art_url`, `tr
 
 ### AudioSnapshot and AudioServerState
 
-`AudioSnapshot`: `kind: str`, `clients: list[AudioClientState]`, `outputs: list[AudioOutputState]`.
+`AudioSnapshot`: `kind: str`, `clients: list[AudioClientState]`, `outputs: list[AudioOutputState]`, `processing: list[ProcessingFeatureState]`.
 
 `AudioServerState`: `kind`, `default_sink: str`, `volume: float`, `muted: bool`.
 
@@ -320,6 +332,10 @@ Properties: `app_name`, `is_playing`, `title`, `artist`, `album`, `art_url`, `tr
 ### AudioOutputState
 
 `id: int`, `name`, `description`, `nick: str`, `muted: bool`, `volume: float`, `state: str`, `default: bool`, `driver`, `active_port: str`, `is_network: bool`, `props: dict[str, str]`.
+
+### ProcessingFeatureState
+
+`name: str`, `status: str` (a `ProcessingStatus`, from the JSON `state` key), `error: str`.
 
 ### ServiceState
 
@@ -346,6 +362,7 @@ String enums, comparable with plain strings.
 | `PlaybackStatus` | `PLAYING = "Playing"`, `PAUSED = "Paused"`, `STOPPED = "Stopped"` |
 | `LoopStatus` | `NONE = "None"`, `TRACK = "Track"`, `PLAYLIST = "Playlist"` |
 | `ServiceScope` | `SYSTEM = "system"`, `USER = "user"` |
+| `ProcessingStatus` | `DISABLED = "disabled"`, `ACTIVE = "active"`, `ERROR = "error"` |
 | `UpgradeRunStateValue` | `IDLE = "idle"`, `RUNNING = "running"`, `FAILED = "failed"` |
 
 ## Exceptions
