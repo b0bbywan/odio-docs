@@ -124,7 +124,7 @@ input:
     - { key: KEY_MUTE, action: none }
 ```
 
-`none` unmaps a default key. A `service.*` action needs a `unit` from the [systemd whitelist](/api/configuration/#systemd-opt-in-whitelist-required), `power.*` needs the [power backend](/api/power/) enabled, and `bluetooth.*` the [Bluetooth backend](/api/bluetooth/). The full list of actions is in the [input reference](/api/input/#actions).
+`none` unmaps a default key. `event` runs nothing and only publishes the key on the [event stream](/api/input/#events), for a client of your own to act on. A `service.*` action needs a `unit` from the [systemd whitelist](/api/configuration/#systemd-opt-in-whitelist-required), `power.*` needs the [power backend](/api/power/) enabled, and `bluetooth.*` the [Bluetooth backend](/api/bluetooth/). The full list of actions is in the [input reference](/api/input/#actions).
 
 Set `logLevel` back to `info` once the keys are found.
 

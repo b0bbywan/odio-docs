@@ -89,6 +89,7 @@ Media keys work without any configuration:
 | `service.start`, `service.stop`, `service.restart` | Acts on the user unit given as `unit`, which must be listed in `systemd.user` | [Systemd](/api/systemd/) |
 | `bluetooth.powerup`, `bluetooth.powerdown` | Powers the Bluetooth adapter on or off | [Bluetooth](/api/bluetooth/) |
 | `bluetooth.pairing` | Opens pairing mode, powering the adapter on if needed | [Bluetooth](/api/bluetooth/) |
+| `event` | Publishes the key on [`input.key`](#events) and runs nothing, for a client to act on | |
 | `none` | Unmaps the key, typically a default | |
 
 An action only works when its backend is enabled: `bluetooth.pairing` needs `bluetooth.enabled: true`, `power.poweroff` needs `power.enabled: true`, and so on.
@@ -104,7 +105,7 @@ A binding that cannot work is skipped with a warning in the log, without failing
 | `input.key` | A bound key was pressed or released |
 | `input.updated` | A device was added, removed, or changed state |
 
-`input.key` carries the device name, the key and the action it is bound to:
+`input.key` carries the device name, the key and the action it is bound to, `event` for a key bound only to be published:
 
 ```json
 { "device": "Logitech K400", "key": "KEY_PLAYPAUSE", "code": 164, "state": "pressed", "action": "player.playpause" }
@@ -127,6 +128,7 @@ input:
   bindings:                    # override or extend the default media keys
     - { key: KEY_POWER, action: power.poweroff }
     - { key: KEY_RED, action: service.restart, unit: kodi.service }
+    - { key: KEY_BLUE, action: event }      # published only, for a client
     - { key: KEY_MUTE, action: none }       # unmap a default
 ```
 
