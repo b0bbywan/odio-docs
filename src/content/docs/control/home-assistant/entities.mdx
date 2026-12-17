@@ -1,6 +1,6 @@
 ---
 title: Home Assistant entities for odio
-description: Every entity odio-ha creates, backend by backend, the receiver, MPRIS players, remote audio clients, services, Bluetooth, power and firmware, and how they stay in sync.
+description: Every entity odio-ha creates, backend by backend, the receiver, MPRIS players, remote audio clients, audio processing, services, Bluetooth, remote controls, power and firmware, and how they stay in sync.
 ---
 
 Each odio node is one Home Assistant device, named **Odio Remote (hostname)**. All its entities belong to that device. Entities only exist for the backends the node reports: a backend disabled in the [go-odio-api configuration](/api/configuration/) creates nothing in Home Assistant.
@@ -33,6 +33,18 @@ The main media player represents the node's audio stack.
 | `media_player.odio_remote_<hostname>_<client>` | One per remote audio client, such as a desktop [streaming to the node over the network](/guides/network-audio/): per-client volume and mute |
 
 Remote clients come and go with their streams. A client that disconnects turns `off`.
+
+### Audio processing
+
+One switch per [processing feature](/api/pulseaudio/#processing) enabled in the node's configuration, odio-api 0.19 or later:
+
+| Entity | Description |
+|---|---|
+| `switch.odio_remote_<hostname>_mono_output` | Mono output |
+| `switch.odio_remote_<hostname>_network_sink` | Accept audio from other machines over the network |
+| `switch.odio_remote_<hostname>_network_output_discovery` | List the network's PulseAudio servers as outputs |
+
+A switch is on only while its feature is active. A feature that fails to apply reads off, with the server's reason in its `error` attribute.
 
 ## MPRIS players
 
@@ -75,14 +87,25 @@ System units are read-only and get no switch.
 
 A connected speaker becomes an audio output, so it shows up in the receiver's source list. A speaker that is removed from the paired list becomes unavailable instead of disappearing.
 
+## Remote controls
+
+One `event` entity per [remote control](/control/remote/) the node reads (IR receiver, HDMI-CEC, GPIO buttons, Bluetooth or USB remote), odio-api 0.18 or later. It is named after the device, such as `event.odio_remote_<hostname>_vc4_hdmi` for HDMI-CEC.
+
+Each key press fires `pressed`, then `released`, with the `key`, its `code` and the bound `action` as attributes. Only [bound keys](/api/input/#bindings) are published, without auto-repeat: bind a key to the `event` action to use it in Home Assistant only. See [turning on a light from the remote](/control/home-assistant/examples/#light-from-the-remote).
+
+A remote plugged in later is added on the fly. One unplugged or unreadable becomes unavailable.
+
 ## Power
 
 | Entity | Description |
 |---|---|
 | `button.odio_remote_<hostname>_power_off` | Shut down the node |
 | `button.odio_remote_<hostname>_reboot` | Reboot the node |
+| `binary_sensor.odio_remote_<hostname>_reboot_required` | On while the node asks for a reboot, with the packages in `reboot_required_by` (diagnostic) |
 
-Both are disabled by default on go-odio-api. See [power management](/operations/power/).
+Power off and reboot are disabled by default on go-odio-api. See [power management](/operations/power/).
+
+The reboot required sensor needs odio-api 0.18.2 or later and the [reboot required check](/api/power/#reboot-required) set up on the node. While a reboot is pending, a **repair** also shows in **Settings → System → Repairs**. When the node can reboot, fixing it reboots the node.
 
 ## Firmware
 
@@ -90,7 +113,7 @@ Both are disabled by default on go-odio-api. See [power management](/operations/
 
 ## Entity categories
 
-Entities that configure the node rather than play audio are in the **configuration** category: power off, reboot, the Bluetooth power and scan switches, the pairing button, and the pair select. The connection and pairing active binary sensors are **diagnostic**.
+Entities that configure the node rather than play audio are in the **configuration** category: power off, reboot, the audio processing switches, the Bluetooth power and scan switches, the pairing button, and the pair select. The connection, pairing active and reboot required binary sensors are **diagnostic**.
 
 These entities are listed under their own sections on the device page and left out of auto-generated dashboards and voice assistants by default. They work in automations, scripts, and dashboards you build yourself like any other entity.
 
