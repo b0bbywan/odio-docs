@@ -1,6 +1,6 @@
 ---
 title: odio-ha automation examples
-description: Home Assistant automations built on odio-ha entities, to power an amplifier with playback, react to a computer starting or stopping, and speak on the node.
+description: Home Assistant automations built on odio-ha entities, to power an amplifier with playback, react to a computer starting or stopping, turn on a light from a remote, and speak on the node.
 ---
 
 These automations use the [entities](/control/home-assistant/entities/) of three example nodes: `raspodio`, the streamer driving the amplifier, plus an `htpc` and a `desktop` running [go-odio-api](/api/overview/). Replace the hostnames and the non-odio entities (lights, covers, alarm, amplifier switch) with your own.
@@ -68,6 +68,37 @@ The connection binary sensor turns on when Home Assistant reaches the node's [ev
       target:
         entity_id: light.living_room
 ```
+
+## Light from the remote
+
+A key of the remote plugged into the streamer turns on the living room light. On the node, bind the key to the [`event` action](/api/input/#actions) (odio-api 0.19.3 or later): odio runs nothing and only publishes the key, so Home Assistant can act on it.
+
+```yaml
+input:
+  bindings:
+    - { key: KEY_BLUE, action: event }
+```
+
+The remote shows up as an [event entity](/control/home-assistant/entities/#remote-controls), here an IR receiver named `gpio_ir_recv`. Each press fires `pressed` then `released`: the condition keeps the press of that one key.
+
+```yaml
+- alias: Living room light from the remote
+  triggers:
+    - trigger: state
+      entity_id: event.odio_remote_raspodio_gpio_ir_recv
+      not_from: unavailable
+  conditions:
+    - condition: template
+      value_template: >
+        {{ trigger.to_state.attributes.event_type == 'pressed'
+           and trigger.to_state.attributes.key == 'KEY_BLUE' }}
+  actions:
+    - action: light.turn_on
+      target:
+        entity_id: light.living_room
+```
+
+`not_from: unavailable` keeps the last press from firing again when the remote or the node comes back. Use `light.toggle` to switch the light off with the same key.
 
 ## Morning routine when the desktop starts
 
