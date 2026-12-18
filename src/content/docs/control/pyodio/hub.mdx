@@ -59,6 +59,8 @@ odio.on_connection_change(lambda up: print("online" if up else "offline"))
 
 When the stream drops, the hub retries with exponential backoff, from 1 second up to 5 minutes, reset after a successful connection. After every reconnect it re-fetches the whole snapshot before dispatching new events, so nothing missed while offline is lost.
 
+When odio-api restarts with a backend turned off, the resync empties its domain: every entity in it fires `REMOVED`, and `odio.bluetooth`, `odio.power` and `odio.upgrade` drop their state and fire `UPDATED`. `odio.services` is emptied too once no unit is configured.
+
 ```python
 odio.connected                                 # True while the stream is up
 odio.on_connection_change(lambda up: print(up))  # called with True / False
@@ -116,7 +118,7 @@ unsubscribe()
 | `odio.audio` | `ADDED`, `UPDATED`, `REMOVED` | `AudioClient`, `AudioOutput` or `ProcessingFeature` |
 | `odio.services` | `ADDED`, `UPDATED`, `REMOVED` | `Service` |
 | `odio.bluetooth` | `UPDATED` | the `Bluetooth` domain itself, when the adapter state changes |
-| `odio.bluetooth` | `DISCOVERED`, `UPDATED` | `BluetoothDevice`, when a device first appears, then on every change |
+| `odio.bluetooth` | `DISCOVERED`, `UPDATED`, `REMOVED` | `BluetoothDevice`, when a device first appears, then on every change. `REMOVED` only when the backend is turned off |
 | `odio.input` | `ADDED`, `UPDATED`, `REMOVED` | `InputDevice` |
 | `odio.power` | `UPDATED` | the `Power` domain itself |
 | `odio.upgrade` | `UPDATED`, `PROGRESS` | the `Upgrade` domain itself |

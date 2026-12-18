@@ -197,7 +197,7 @@ Read-only mapping of `Service` by `scope/name`.
 | `async pairing_mode()` | Make the node discoverable for pairing |
 | `async scan()`, `scan_stop()` | Device discovery |
 | `async connect(address)`, `disconnect(address)` | Connect or disconnect a device by MAC |
-| `on_change(listener) -> unsubscribe` | `listener(UPDATED, bluetooth)` on adapter changes, `listener(DISCOVERED \| UPDATED, device)` on devices |
+| `on_change(listener) -> unsubscribe` | `listener(UPDATED, bluetooth)` on adapter changes, `listener(DISCOVERED \| UPDATED \| REMOVED, device)` on devices |
 
 ### BluetoothDevice
 
