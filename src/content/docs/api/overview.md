@@ -71,6 +71,6 @@ The binary ships a built-in web UI at `/ui` — see [Embedded web UI](/control/e
 
 The API has **no authentication**. It is designed for trusted local networks only — anyone on the network can control your node. This is a deliberate trade-off for simplicity, similar to most home audio devices.
 
-Authentication may be added in the future if there is demand ([open an issue](https://github.com/b0bbywan/odios/issues)).
+Authentication may be added in the future if there is demand ([start a discussion](https://github.com/b0bbywan/odios/discussions/categories/ideas)).
 
 That said, all endpoints validate and sanitize their inputs. And because the stack runs in an unprivileged systemd user session, the attack surface is limited to what that user can do — no root, no system-level access. go-odio-api refuses to run as root. The only system-scope systemd unit exposed is `bluetooth.service`, in read-only (status monitoring only).
