@@ -41,3 +41,5 @@ Restarting the daemon does not interrupt the disc playing. A disc already in the
 ### USB flash drives
 
 go-mpd-discplayer monitors udev for USB block device events. When a stick is inserted, it mounts the filesystem via udisks2, triggers an MPD database update, and starts playback. The previous queue is replaced with the stick's content once the update is done: what was playing goes on until then. If you plug in a second stick, it replaces the first in the queue.
+
+A stick already plugged in at startup is mounted and added to the MPD database, without touching the queue.

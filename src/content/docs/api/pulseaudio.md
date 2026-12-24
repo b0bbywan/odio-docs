@@ -7,6 +7,8 @@ The PulseAudio backend provides full control over the node's audio: server info,
 
 Uses a pure-Go PulseAudio native protocol implementation — no `libpulse` dependency.
 
+While the audio server cannot be reached, at boot for instance, these routes answer `503 Service Unavailable`: odio-api retries the connection in the background.
+
 ## Endpoints
 
 ### Combined state
@@ -154,6 +156,8 @@ POST /audio/processing/{feature}/disable
 |---|---|
 | `audio.updated` | Sink input added or changed |
 | `audio.removed` | Sink input removed |
+| `audio.output.updated` | Output added or changed |
+| `audio.output.removed` | Output removed |
 | `audio.processing.updated` | A [processing](#processing) feature changed state, carries the changed features |
 
 ## Configuration
