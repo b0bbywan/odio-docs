@@ -66,7 +66,7 @@ Since odio-api v0.19.5, the [embedded UI](/control/embedded-ui/) can open the we
 
 ![odio dashboard with the go-mpd-discplayer web UI open in a side panel, showing La Grosse Radio Reggae and the saved webradios](../../../assets/discplayer-webui-panel.png)
 
-odio-api proxies the web UI from its Unix socket. In the config of go-mpd-discplayer:
+odio-api [proxies](/api/systemd/#proxy) the web UI from its Unix socket. The odio installer sets this up since 2026.12.0rc1. For a standalone install, in the config of go-mpd-discplayer:
 
 ```yaml
 API:
@@ -74,7 +74,7 @@ API:
   Socket: "/run/user/1000/mpd-discplayer.sock"
 ```
 
-And in the [`systemd` section](/api/systemd/#configuration) of the odio-api config:
+And in the [`systemd` section](/api/configuration/#systemd-opt-in-whitelist-required) of the odio-api config:
 
 ```yaml
 systemd:

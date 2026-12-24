@@ -65,6 +65,14 @@ POST /services/user/{unit}/disable
 
 Only `user`-scope services can be controlled. System services are read-only — control attempts return `403 Forbidden`.
 
+## Web apps
+
+```
+/apps/{name}/
+```
+
+The web app of a service configured with [`proxy`](#proxy), since odio-api v0.19.5.
+
 ## Events
 
 | Event | Trigger |
@@ -85,6 +93,10 @@ systemd:
     - name: mpd.service
       url: ":8080"   # optional, surfaced on /services for clients to link
       open: self     # optional: tab (default), panel or self
+    - name: mpd-discplayer.service
+      url: /apps/discplayer/
+      proxy: /run/user/1000/mpd-discplayer.sock   # optional, serves the app at url
+      open: panel
     - name: shairport-sync.service
     - name: snapclient.service
       url: "http://<snapserver>:1780"
@@ -92,11 +104,26 @@ systemd:
     - name: upmpdcli.service
 ```
 
-Since odio-api v0.12.0, each entry is a map with a `name` and an optional `url`, and since v0.17.4 an optional `open`.
+Since odio-api v0.12.0, each entry is a map with a `name` and an optional `url`, and since v0.17.4 an optional `open`. Since v0.19.5, `proxy` and `internal` are available too, and [`customServices`](/api/configuration/#add-or-replace-single-services) changes single entries from a drop-in.
+
+### `proxy`
+
+odio-api serves the web app of the service itself, at `url`. The app needs no port open on the network, and its address follows the one of odio-api.
+
+- `url` must look like `/apps/<name>/`, and only one service can use it.
+- `proxy` is the path of a Unix socket, or `http://localhost:<port>` for an app without one. Other hosts and `https` are refused.
+
+An invalid `proxy` is ignored with a warning in the logs. While the app is down, its URL answers `502 Bad Gateway`.
+
+The app receives the requests without the `/apps/<name>` prefix, and the prefix in the `X-Forwarded-Prefix` header. It has to use relative URLs or to add that prefix to its own. Its redirects are kept under the prefix. Its CORS headers are dropped: [`api.cors.origins`](/api/configuration/#cors) applies instead.
+
+### `internal`
+
+`internal: true` hides a service from the API, its events and the UI, which can no longer control it: the control routes answer `404 Not Found`.
 
 ### `open: panel`
 
-The app opens in an iframe over the dashboard, so it has to accept being framed from another origin. Check its response headers first:
+The app opens in an iframe over the dashboard, so it has to accept being framed from another origin, unless it is served through [`proxy`](#proxy), which puts it on the origin of the dashboard. Check its response headers first:
 
 ```bash
 curl -sI http://<host>:<port>/ | grep -iE 'x-frame-options|content-security-policy'
