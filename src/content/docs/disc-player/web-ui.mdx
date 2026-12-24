@@ -60,6 +60,33 @@ The daemon finds the playlist folder on its own when it is connected to MPD over
 
 <Aside type="note">Removing or moving an entry of this playlist from another MPD client rewrites the file without its comment lines: the names and the logos are lost. Adding one is safe.</Aside>
 
+## In the odio dashboard
+
+Since odio-api v0.19.5, the [embedded UI](/control/embedded-ui/) can open the web UI in a panel over the dashboard, from the services list.
+
+![odio dashboard with the go-mpd-discplayer web UI open in a side panel, showing La Grosse Radio Reggae and the saved webradios](../../../assets/discplayer-webui-panel.png)
+
+odio-api proxies the web UI from its Unix socket. In the config of go-mpd-discplayer:
+
+```yaml
+API:
+  Enabled: true
+  Socket: "/run/user/1000/mpd-discplayer.sock"
+```
+
+And in the [`systemd` section](/api/systemd/#configuration) of the odio-api config:
+
+```yaml
+systemd:
+  user:
+    - name: mpd-discplayer.service
+      url: /apps/discplayer/
+      proxy: /run/user/1000/mpd-discplayer.sock
+      open: panel
+```
+
+Replace `1000` with the id of the user running both services.
+
 ## Behind a reverse proxy
 
 Set `API.Socket` to also listen on a Unix socket, for a proxy running as the same user. When the page is served under a path, the proxy has to:
