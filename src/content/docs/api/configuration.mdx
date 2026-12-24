@@ -96,16 +96,33 @@ bind: lo                      # loopback only (default)
 
 ## Drop-in overrides
 
-Since odio-api v0.12.0, `~/.config/odio-api/conf.d/` is loaded automatically: any `*.yml` file in that directory is merged on top of `config.yaml` at startup, so you can layer overrides on top of a base config without editing it. Within the `systemd` block, the `system` and `user` arrays are replaced wholesale by an override, not merged item by item, so the override must list every entry you want exposed.
+Since odio-api v0.12.0, `~/.config/odio-api/conf.d/` is loaded automatically: any `*.yml` file in that directory is merged on top of `config.yaml` at startup, so you can layer overrides on top of a base config without editing it. Within the `systemd` block, the `system` and `user` arrays are replaced wholesale by an override, not merged item by item, so the override must list every entry you want exposed. To change only some services, use [`customServices`](#add-or-replace-single-services) instead.
 
-On odio streamer installs, the [installer](https://github.com/b0bbywan/odios) creates this directory and drops a `10-systemd.yml.default` reference matching the host's installed services, regenerated on every upgrade run. The `.default` extension keeps it ignored at runtime. To use it as a starting point, copy it under a `.yml` name and edit:
+On odio streamer installs, the [installer](https://github.com/b0bbywan/odios) creates this directory.
+
+### Add or replace single services
+
+Since odio-api v0.19.5, `customServices` adds services to the `systemd` lists or replaces some of them, without copying the others. For example in `~/.config/odio-api/conf.d/50-my-services.yml`:
+
+```yaml
+systemd:
+  customServices:
+    user:                      # or system
+      - name: navidrome.service
+        url: ":4533"
+      - name: spotifyd.service
+        internal: true         # hidden from the API and the UI
+```
+
+Then restart odio-api:
 
 ```bash
-cd ~/.config/odio-api/conf.d
-cp 10-systemd.yml.default 50-my-systemd.yml
-$EDITOR 50-my-systemd.yml
 systemctl --user restart odio-api
 ```
+
+A service already in the list is replaced as a whole: repeat its `url` and `open` to keep them. The others are added at the end. If several files set `customServices.user`, the last one wins.
+
+<Aside type="note">Before 2026.12.0rc1, odios shipped a `10-systemd.yml.default` copy of the full list in this directory. The upgrade removes it. A drop-in you made from it still works, but it does not get the services and URLs added by later upgrades: move your changes to `customServices`.</Aside>
 
 ## Backend configuration
 
@@ -123,8 +140,13 @@ systemd:
     - name: bluetooth.service
   user:
     - name: mpd.service
-      url: ":8080"
+      url: /apps/mympd/
+      proxy: http://localhost:8080
       open: self
+    - name: mpd-discplayer.service
+      url: /apps/discplayer/
+      proxy: /run/user/1000/mpd-discplayer.sock
+      open: panel
     - name: shairport-sync.service
     - name: snapclient.service
       url: "http://<snapserver>:1780"
@@ -144,6 +166,13 @@ Since [v0.17.4](https://github.com/b0bbywan/go-odio-api/releases/tag/v0.17.4), a
 | `self` | Current tab, replacing the dashboard |
 
 `open` only applies to an entry with a `url`: without one it is ignored with a warning. An unknown value also logs a warning and falls back to `tab`. The resolved value is exposed as `open` on [/services](/api/systemd/#list-services).
+
+Since v0.19.5, two more optional keys:
+
+| Key | Behavior |
+|---|---|
+| `proxy` | Unix socket or `http://localhost:<port>` of the service's web app, which odio-api then serves at `url`, like `/apps/<name>/`. See [Systemd](/api/systemd/#proxy) |
+| `internal` | `true` hides the service from the API and the UI (default: `false`) |
 
 ### Bluetooth
 

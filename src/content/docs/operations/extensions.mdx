@@ -22,7 +22,17 @@ odio detects and exposes media sources through [MPRIS](/api/mpris/). For third-p
 
 ## odio-api integration
 
-MPRIS picks up the player in the **Media Players** panel of the [embedded UI](/control/embedded-ui/) and [odio application](/control/pwa/) automatically. To also list a systemd user service in the **Services** panel, add it via a [drop-in override](/api/configuration/#drop-in-overrides) under `~/.config/odio-api/conf.d/`.
+MPRIS picks up the player in the **Media Players** panel of the [embedded UI](/control/embedded-ui/) and [odio application](/control/pwa/) automatically. To also list a systemd user service in the **Services** panel, add it with [`customServices`](/api/configuration/#add-or-replace-single-services) in a drop-in under `~/.config/odio-api/conf.d/`:
+
+```yaml
+systemd:
+  customServices:
+    user:
+      - name: my-app.service
+        url: ":4533"   # optional, link to its web UI
+```
+
+If the software has a web UI, odio-api can also [serve it itself](/api/systemd/#proxy) under `/apps/`.
 
 ## Example: Plexamp
 
