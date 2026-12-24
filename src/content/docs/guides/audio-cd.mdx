@@ -8,6 +8,17 @@ Plug a USB optical drive into your Pi. Insert a CD. Playback starts automaticall
 
 go-mpd-discplayer is part of the [odio project](https://odio.love) but is a standalone daemon — it works with any MPD setup. See [MPD Disc Player](/disc-player/overview/) for installation, configuration, and standalone usage.
 
+## In the disc player web UI
+
+The [disc player web UI](/disc-player/web-ui/) shows the disc in the drive next to your USB drives and webradios. Since odios 2026.12.0rc1, it opens in a panel from the services list of the [embedded UI](/control/embedded-ui/), without leaving the dashboard.
+
+![Disc player web UI playing an audio CD, with its cover art, progress bar and transport controls, and the play and eject buttons of the disc and a USB drive](../../../assets/discplayer-webui-disc.png)
+
+- **See the disc**: cover, album, artist, date and number of tracks, as soon as it is identified.
+- **Play it again** at any time, for instance after a webradio, without taking it out of the drive.
+- **Control the playback**: play, pause, stop, next and previous.
+- **Eject it**, which helps with drives that have no eject button.
+
 ## How it works
 
 [go-mpd-discplayer](https://github.com/b0bbywan/go-mpd-discplayer) detects disc insertion, reads the disc ID, and queries [GnuDB](https://gnudb.org/) and [MusicBrainz](https://musicbrainz.org/) for artist, album, and track information. It generates a CUE sheet and feeds it to MPD. Individual tracks appear in the queue with their proper names.
@@ -16,7 +27,7 @@ When you eject the disc, the tracks are removed from the queue.
 
 ## Playback controls
 
-CD playback is controlled like any other MPD source — from the odio application, Home Assistant, or any MPD client:
+CD playback is also controlled like any other MPD source — from the odio application, Home Assistant, or any MPD client:
 
 - Play / pause / stop / next / previous
 - Seek within tracks

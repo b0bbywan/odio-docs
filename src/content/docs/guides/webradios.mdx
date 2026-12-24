@@ -1,6 +1,6 @@
 ---
 title: How to play internet radio stations on odio
-description: Browse and play internet radio on odio, via myMPD, the upmpdcli DLNA library, Home Assistant, or any MPD client.
+description: Browse and play internet radio on odio, via the disc player web UI, myMPD, the upmpdcli DLNA library, Home Assistant, or any MPD client.
 howto: true
 ---
 
@@ -20,13 +20,28 @@ import mympdQueue from '../../../assets/mympd-webradios-queue.webp';
 import mympdEmbeddedRoots from '../../../assets/mympd-webradios-embedded-roots.webp';
 import mympdEmbeddedGrosse from '../../../assets/mympd-webradios-embedded-grosse.webp';
 import mympdCustom from '../../../assets/mympd-webradios-custom.webp';
+import discplayerPanel from '../../../assets/discplayer-webui-panel.png';
 import streamCover from '../../../assets/webradios-stream-cover.webp';
 import stationLogo from '../../../assets/webradios-station-logo.webp';
 import cueCover from '../../../assets/webradios-cue-cover.webp';
 
-odio plays internet radio out of the box. The most polished entry point is [myMPD](https://jcorporation.github.io/myMPD/)'s built-in WebradioDB browser on the odio node itself; the [upmpdcli](https://www.lesbonscomptes.com/upmpdcli/) backend also exposes a few built-in station sources in the [UPnP/DLNA](/guides/dlna/) library for any control point, and Home Assistant or a remote MPD work too.
+odio plays internet radio out of the box. Save your own stations in the [disc player web UI](#in-the-disc-player-web-ui), a click away from the odio dashboard, or browse a catalog with [myMPD](#via-mympd-on-the-odio-node) or the [UPnP/DLNA library](#built-in-upmpdcli-sources). Home Assistant and a remote MPD work too.
 
-<Aside>Webradio support landed in two iterations: the upmpdcli built-in sources [since 2026.4.1rc1](https://github.com/b0bbywan/odios/releases/tag/2026.4.1rc1), then the myMPD WebradioDB integration [since 2026.4.2b2](https://github.com/b0bbywan/odios/releases/tag/2026.4.2b2). Huge thanks to [@pbattino](https://github.com/pbattino), first external contributor on odio, whose exploratory work on web radios made both iterations possible.</Aside>
+<Aside>Webradio support is built one iteration at a time: the upmpdcli built-in sources [since 2026.4.1rc1](https://github.com/b0bbywan/odios/releases/tag/2026.4.1rc1), the myMPD WebradioDB integration [since 2026.4.2b2](https://github.com/b0bbywan/odios/releases/tag/2026.4.2b2), then stations in odio's own disc player since 2026.12.0rc1. Huge thanks to [@pbattino](https://github.com/pbattino), first external contributor on odio, whose exploratory work on web radios started it all.</Aside>
+
+## In the disc player web UI
+
+The [disc player web UI](/disc-player/web-ui/) puts your stations next to your CDs and USB drives. It opens in a panel from the services list of the [embedded UI](/control/embedded-ui/), without leaving the dashboard.
+
+<Image src={discplayerPanel} alt="odio embedded UI with the disc player web UI open in a side panel: La Grosse Radio Reggae with its logo, then the saved stations Radio Brassens, La Grosse Radio Reggae and Roots Legacy Radio, and the form to add one" />
+
+- **Save a station** with a name, a stream URL and an optional logo, then play it, edit it or remove it from the list.
+- **Play a URL** once, without saving it.
+- **See what is on**: the station logo and the current stream title.
+
+The stations are saved in the MPD playlist `Webradios.m3u`, in the format of WebradioDB and myMPD, so any MPD client can play them. They are also available [over HTTP](/disc-player/cli-api/#web-api), for your own automations.
+
+Searching the [radio-browser.info](https://www.radio-browser.info/) catalog from this page is the next step. Until then, find stations with myMPD or upmpdcli below, or paste their stream URL.
 
 ## Via myMPD on the odio node
 
@@ -172,7 +187,7 @@ Drop it as e.g. `~/.mpd/playlists/webradios-fr.m3u` (or wherever your `playlist_
 
 </details>
 
-<Aside type="note">The built-in sources cover most needs, but favorites, custom editing, and an in-UI station picker are still being scoped on [discussion #33](https://github.com/b0bbywan/odios/discussions/33), where [@pbattino](https://github.com/pbattino) has been particularly helpful shaping the direction. Feedback and contributions welcome.</Aside>
+<Aside type="note">The design of the webradio features is discussed in [discussion #33](https://github.com/b0bbywan/odios/discussions/33), where [@pbattino](https://github.com/pbattino) has been particularly helpful shaping the direction. Feedback and contributions welcome.</Aside>
 
 <details>
 <summary>For posterity: manual cover art via a CUE folder (pre-v0.11.0)</summary>
