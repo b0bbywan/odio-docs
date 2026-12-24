@@ -10,13 +10,23 @@ import malpTracklist from '../../../assets/malp-usb-tracklist.png';
 
 Plug a USB flash drive with audio files into your Pi. After a few seconds, playback starts automatically via [go-mpd-discplayer](https://github.com/b0bbywan/go-mpd-discplayer).
 
+## In the disc player web UI
+
+The [disc player web UI](/disc-player/web-ui/) lists the sticks plugged in next to your CD and webradios. Since odios 2026.12.0rc1, it opens in a panel from the services list of the [embedded UI](/control/embedded-ui/), without leaving the dashboard.
+
+![Disc player web UI playing a track from a USB drive named KINGSTON, with its cover art and its position in the queue](../../../assets/discplayer-webui-usb.png)
+
+- **Play a stick again** at any time, or switch from one to another, without unplugging it.
+- **Control the playback**: play, pause, stop, next and previous, with the cover of the current track.
+- **Eject a stick** before you unplug it.
+
 ## How it works
 
-[go-mpd-discplayer](https://github.com/b0bbywan/go-mpd-discplayer) monitors udev for USB block device events. When a stick is inserted, it mounts the filesystem via udisks2, triggers an MPD database update, and starts playback. The previous queue is replaced with the stick's content. See [MPD Disc Player](/disc-player/overview/) for installation, configuration, and standalone usage.
+[go-mpd-discplayer](https://github.com/b0bbywan/go-mpd-discplayer) monitors udev for USB block device events. When a stick is inserted, it mounts the filesystem via udisks2, triggers an MPD database update, and starts playback. The previous queue is replaced with the stick's content once the update is done. See [MPD Disc Player](/disc-player/overview/) for installation, configuration, and standalone usage.
 
 Video files (.mkv, .mp4, etc.) are ignored automatically.
 
-When you remove the stick, its tracks are removed from the active queue.
+When you remove the stick, its tracks are removed from the active queue. To unplug it safely, eject it first from the [disc player web UI](#in-the-disc-player-web-ui).
 
 ### Polkit rule
 
@@ -42,11 +52,11 @@ On desktop systems with a graphical session, this rule is not needed — udisks2
 
 ## Multiple sticks
 
-If you plug in a second stick, it replaces the first in the queue. The first stick's content remains browsable in MPD's database as long as it stays plugged in.
+If you plug in a second stick, it replaces the first in the queue. The first stick's content remains browsable in MPD's database as long as it stays plugged in. The [disc player web UI](#in-the-disc-player-web-ui) lists every stick, so you can switch back to the first.
 
 ## Playback controls
 
-Same as any other MPD source — controllable from the odio application, Home Assistant, or any MPD client.
+The playback is also controllable like any other MPD source, from the odio application, Home Assistant, or any MPD client.
 
 ![Embedded UI playing a USB flash drive via MPD: Dooz Kawa - Sans pluie pas d'arc-en-ciel from Vol de Nuit, with album cover art and full transport controls](../../../assets/usb-playback.webp)
 
