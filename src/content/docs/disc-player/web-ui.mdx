@@ -1,0 +1,69 @@
+---
+title: Web UI for the MPD disc player
+description: Control audio CDs, USB flash drives and webradios on MPD from a browser with the web UI of go-mpd-discplayer. How to enable it and serve it behind a proxy.
+howto: true
+---
+
+import { Aside } from '@astrojs/starlight/components';
+import { Image } from 'astro:assets';
+import usb from '../../../assets/discplayer-webui-usb.png';
+import webradio from '../../../assets/discplayer-webui-webradio.png';
+
+Since [v0.10.0](https://github.com/b0bbywan/go-mpd-discplayer/releases/tag/v0.10.0), go-mpd-discplayer serves a web UI to control discs, USB drives and webradios from a browser.
+
+![Web UI of go-mpd-discplayer playing an audio CD, with its cover art, progress bar and transport controls, above the disc and USB drive list and the saved webradios](../../../assets/discplayer-webui-disc.png)
+
+The page shows the current song with its cover, the disc in the drive and the USB drives mounted in MPD. It updates live, including when another MPD client changes the playback. From there you can:
+
+- play, pause, stop and skip tracks
+- play and eject the disc or a USB drive
+- play the URL of a stream
+- play, add, edit and remove [webradios](#webradios)
+
+<div class="screenshot-carousel wide">
+	<figure>
+		<Image src={usb} alt="Web UI playing a track from a USB drive named KINGSTON, with its cover art and its position in the queue" />
+		<figcaption>USB drive, with the cover found by MPD</figcaption>
+	</figure>
+	<figure>
+		<Image src={webradio} alt="Web UI playing La Grosse Radio Reggae, with the station logo as cover and the current stream title" />
+		<figcaption>Webradio, with its logo and the stream title</figcaption>
+	</figure>
+</div>
+
+## Enable the web UI
+
+The web UI and the [web API](/disc-player/cli-api/#web-api) are disabled by default. Enable both in [`config.yaml`](/disc-player/configuration/#web-ui-and-web-api):
+
+```yaml
+API:
+  Enabled: true
+  Bind: "0.0.0.0"   # all interfaces, "127.0.0.1" (default) for this machine only
+  Port: 8019
+```
+
+Then restart the daemon and open `http://<ip>:8019`:
+
+```bash
+systemctl --user restart mpd-discplayer
+```
+
+<Aside type="caution">There is no authentication: anyone who can reach the listener controls the playback. Only expose it on a network you trust.</Aside>
+
+With `MountConfig: "symlink"`, USB drives still play when plugged in, but they are not listed in the web UI.
+
+## Webradios
+
+Webradios are saved in the MPD playlist `Webradios.m3u`, so any MPD client can play them. Each one has a name, a URL and an optional logo, shown as the cover while it plays.
+
+The daemon finds the playlist folder on its own when it is connected to MPD over a Unix socket. Over TCP, set [`MPDPlaylistFolder`](/disc-player/configuration/#webradios): without it, the web UI can only play a stream by its URL.
+
+<Aside type="note">Removing or moving an entry of this playlist from another MPD client rewrites the file without its comment lines: the names and the logos are lost. Adding one is safe.</Aside>
+
+## Behind a reverse proxy
+
+Set `API.Socket` to also listen on a Unix socket, for a proxy running as the same user. When the page is served under a path, the proxy has to:
+
+- remove that path from the requests
+- send it in the `X-Forwarded-Prefix` header, which is ignored on the TCP port
+- not buffer `GET /events`, the stream the page stays connected to

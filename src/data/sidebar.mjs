@@ -109,6 +109,8 @@ export const sidebar = [
 			{ label: 'Overview', slug: 'disc-player/overview' },
 			{ label: 'Installation', slug: 'disc-player/installation' },
 			{ label: 'Configuration', slug: 'disc-player/configuration' },
+			{ label: 'Web UI', slug: 'disc-player/web-ui' },
+			{ label: 'Commands & API', slug: 'disc-player/cli-api' },
 			{ label: 'disc-cuer', slug: 'disc-player/disc-cuer' },
 		],
 	},

@@ -4,7 +4,7 @@ description: Install go-mpd-discplayer on Debian or Raspberry Pi OS via the apt.
 howto: true
 ---
 
-go-mpd-discplayer requires runtime libraries for disc ID reading and device monitoring (`libdiscid`, `libgudev`, `libcdio-paranoia`). These are installed automatically by the deb package.
+go-mpd-discplayer requires runtime libraries for disc ID reading and device monitoring (`libdiscid`, `libudev`, `libcdio-paranoia`). These are installed automatically by the deb package.
 
 ## Platform support
 
@@ -12,8 +12,7 @@ go-mpd-discplayer requires runtime libraries for disc ID reading and device moni
 |---|---|---|
 | amd64 | deb | Fedora 43, Debian 13 |
 | arm64 | deb | Raspberry Pi 3/4/5 (64-bit) |
-| armv7hf | deb | Raspberry Pi 2/3 (32-bit) |
-| armhf (ARMv6) | deb | Raspberry Pi B / B+ / Zero |
+| armhf (ARMv6) | deb | Raspberry Pi B / B+ / Zero, Raspberry Pi 2/3 (32-bit) |
 
 ## APT repository (Debian / Raspberry Pi OS)
 
@@ -31,16 +30,21 @@ Pre-built deb packages for all architectures are available on the [releases page
 sudo dpkg -i mpd-discplayer_<version>_<arch>.deb
 ```
 
+## Arch Linux
+
+Packages for x86_64 and aarch64 are available on the [releases page](https://github.com/b0bbywan/go-mpd-discplayer/releases):
+
+```bash
+sudo pacman -U mpd-discplayer-<version>-1-<arch>.pkg.tar.zst
+```
+
 ## Binary
 
 Download the standalone binary from the [releases page](https://github.com/b0bbywan/go-mpd-discplayer/releases) and install the required runtime libraries:
 
 ```bash
-# Debian Bookworm
-sudo apt install libcdparanoia0 libdiscid0 libgudev-1.0-0
-
-# Debian Trixie / Raspberry Pi OS (latest)
-sudo apt install libcdio-paranoia2t64 libdiscid0 libgudev-1.0-0
+# Debian / Raspberry Pi OS (mpd brings libcdio-paranoia for CD playback)
+sudo apt install libdiscid0 libudev1
 ```
 
 ## From source
@@ -49,10 +53,10 @@ Install the dev libraries first:
 
 ```bash
 # Debian
-sudo apt install gcc libdiscid-dev libgudev-1.0-dev libasound2-dev pkg-config
+sudo apt install gcc libdiscid-dev libudev-dev libasound2-dev pkg-config
 
 # Fedora
-sudo dnf install gcc libdiscid-devel libgudev-devel alsa-lib-devel pkgconf
+sudo dnf install gcc libdiscid-devel systemd-devel alsa-lib-devel pkgconf
 ```
 
 Then build:
@@ -65,10 +69,10 @@ go build -o mpd-discplayer .
 
 ## systemd user service
 
-The deb package installs the service automatically. If you installed from source:
+The packages install the service automatically. If you installed from source:
 
 ```bash
-sudo cp share/mpd-discplayer.service /usr/lib/systemd/user/
+sudo cp packaging/mpd-discplayer.service /usr/lib/systemd/user/
 systemctl --user daemon-reload
 systemctl --user enable --now mpd-discplayer
 ```
