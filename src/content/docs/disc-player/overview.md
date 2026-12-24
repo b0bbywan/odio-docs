@@ -19,6 +19,17 @@ go-mpd-discplayer is part of the [odio project](https://odio.love) but is a stan
 - **Audio notifications** — configurable sound notifications for device events (insertion, removal) and errors.
 - **Reconnection** — automatic reconnection to the MPD server if the connection is lost.
 
+## Resource usage
+
+Measured with v0.10.0 on a Raspberry Pi 1 B+ (ARMv6, 512 MB), shortly after a restart of the daemon:
+
+| Situation | RAM (RSS) |
+|---|---|
+| Idle, web UI closed | 13 MB |
+| Web UI open, after playing a USB drive and a CD | 17 MB |
+
+Over the 75 seconds of the second measure, it used about 3% of the CPU.
+
 ## How it works
 
 ### Audio CDs
