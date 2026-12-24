@@ -33,9 +33,12 @@ GET /events
 | `player.tracklist.updated` | mpris | [Tracklist](/api/mpris/#tracklist) replaced, or a track added, removed, or its metadata changed |
 | `audio.updated` | pulseaudio | Sink input added or changed |
 | `audio.removed` | pulseaudio | Sink input removed |
+| `audio.output.updated` | pulseaudio | Output added or changed |
+| `audio.output.removed` | pulseaudio | Output removed |
 | `audio.processing.updated` | pulseaudio | [Processing](/api/pulseaudio/#processing) feature changed state |
 | `service.updated` | systemd | Unit state change |
 | `bluetooth.updated` | bluetooth | Adapter or device state change |
+| `bluetooth.discovered` | bluetooth | Device found during an active [scan](/api/bluetooth/) |
 | `power.action` | power | Reboot or power-off triggered |
 | `power.updated` | power | [Reboot required](/api/power/#reboot-required) flag raised or cleared |
 | `input.key` | input | A bound [remote key](/api/input/#events) was pressed or released |

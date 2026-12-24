@@ -32,11 +32,13 @@ sudo dpkg -i mpd-discplayer_<version>_<arch>.deb
 
 ## Arch Linux
 
-Packages for x86_64 and aarch64 are available on the [releases page](https://github.com/b0bbywan/go-mpd-discplayer/releases):
+Add the [pacman.odio.love repository](/operations/pacman-repository/), then:
 
 ```bash
-sudo pacman -U mpd-discplayer-<version>-1-<arch>.pkg.tar.zst
+sudo pacman -Syu mpd-discplayer
 ```
+
+The x86_64 and aarch64 packages are also on the [releases page](https://github.com/b0bbywan/go-mpd-discplayer/releases).
 
 ## Binary
 
