@@ -52,6 +52,8 @@ odio is the open-source audio streaming OS for Raspberry Pi (and Debian 13 or Ub
 - [Overview](https://docs.odio.love/disc-player/overview/): CD and USB auto-play daemon
 - [Installation](https://docs.odio.love/disc-player/installation/)
 - [Configuration](https://docs.odio.love/disc-player/configuration/)
+- [Web UI](https://docs.odio.love/disc-player/web-ui/): control discs, USB drives and webradios from a browser
+- [Commands and web API](https://docs.odio.love/disc-player/cli-api/): CLI commands and HTTP routes
 - [disc-cuer](https://docs.odio.love/disc-player/disc-cuer/): CUE sheet library, GnuDB and MusicBrainz metadata
 
 ## Notify (go-odio-notify)

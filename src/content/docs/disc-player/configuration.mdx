@@ -17,6 +17,8 @@ For standalone installations, the config file can also be created manually at `~
 ```yaml
 gnuHelloEmail: "your-email@example.com"
 gnuDbUrl: "https://gnudb.gnudb.org"
+httpTimeout: "10s"
+coverArtTimeout: "30s"
 
 MPDConnection:
   Type: "unix"
@@ -24,6 +26,7 @@ MPDConnection:
   ReconnectWait: 30
 
 MPDLibraryFolder: "/var/lib/mpd/music"
+MPDPlaylistFolder: ""
 MPDCueSubfolder: ".disc-cuer"
 MPDUSBSubfolder: ".udisks"
 MountConfig: "mpd"
@@ -34,6 +37,12 @@ AudioBackend: "pulse"
 PulseServer: ""
 
 Schedule: {}
+
+API:
+  Enabled: false
+  Bind: "127.0.0.1"
+  Port: 8019
+  Socket: ""
 ```
 
 ## MPD connection
@@ -45,9 +54,9 @@ MPDConnection:
   ReconnectWait: 30         # seconds between reconnection attempts
 ```
 
-Using a Unix socket is recommended — it enables automatic discovery of MPD's `music_directory`, used to store CUE files and USB symlinks.
+Using a Unix socket is recommended — it enables automatic discovery of MPD's `music_directory`, used to store CUE files and USB symlinks, and of its `playlist_directory`, used to store webradios.
 
-For TCP connections, set `Address` to `127.0.0.1:6600` (default).
+For TCP connections, set `Address` to `127.0.0.1:6600` (default), and `MPDLibraryFolder` to the `music_directory` of MPD: over TCP, MPD only loads CUE files from its library, and discs play without metadata otherwise.
 
 ## Audio CD
 
@@ -58,6 +67,8 @@ go-mpd-discplayer delegates CUE file generation to [go-disc-cuer](https://github
 ```yaml
 gnuHelloEmail: "your-email@example.com"  # required for GnuDB lookups
 gnuDbUrl: "https://gnudb.gnudb.org"      # default
+httpTimeout: "10s"        # one GnuDB or MusicBrainz request
+coverArtTimeout: "30s"    # one cover download
 ```
 
 <Aside type="note">
@@ -112,6 +123,26 @@ polkit.addRule(function(action, subject) {
 ```
 
 On desktop systems with a graphical session, this rule is not needed.
+
+## Web UI and web API
+
+```yaml
+API:
+  Enabled: false        # true to start the web UI and the web API
+  Bind: "127.0.0.1"     # "0.0.0.0" to listen on all interfaces
+  Port: 8019            # 0 disables the TCP listener
+  Socket: ""            # Unix socket for a reverse proxy, empty = none
+```
+
+See [Web UI](/disc-player/web-ui/) and [Commands and web API](/disc-player/cli-api/#web-api). Neither has authentication.
+
+## Webradios
+
+```yaml
+MPDPlaylistFolder: ""   # auto-discovered with unix socket
+```
+
+Path of the `playlist_directory` of MPD, where the [webradios](/disc-player/web-ui/#webradios) are saved. The daemon has to be allowed to write in it. Required over TCP to manage webradios.
 
 ## MPD configuration
 
@@ -191,10 +222,13 @@ All options can be set via environment variables prefixed with `MPD_DISCPLAYER_`
 |---|---|---|
 | `MPD_DISCPLAYER_GNUHELLOEMAIL` | `gnuHelloEmail` | *(empty, disables GnuDB)* |
 | `MPD_DISCPLAYER_GNUDBURL` | `gnuDbUrl` | `https://gnudb.gnudb.org` |
+| `MPD_DISCPLAYER_HTTPTIMEOUT` | `httpTimeout` | `10s` |
+| `MPD_DISCPLAYER_COVERARTTIMEOUT` | `coverArtTimeout` | `30s` |
 | `MPD_DISCPLAYER_MPDCONNECTION_TYPE` | `MPDConnection.Type` | `tcp` |
 | `MPD_DISCPLAYER_MPDCONNECTION_ADDRESS` | `MPDConnection.Address` | `127.0.0.1:6600` |
 | `MPD_DISCPLAYER_MPDCONNECTION_RECONNECTWAIT` | `MPDConnection.ReconnectWait` | `30` |
 | `MPD_DISCPLAYER_MPDLIBRARYFOLDER` | `MPDLibraryFolder` | `/var/lib/mpd/music` |
+| `MPD_DISCPLAYER_MPDPLAYLISTFOLDER` | `MPDPlaylistFolder` | *(empty, the one of MPD)* |
 | `MPD_DISCPLAYER_DISCSPEED` | `DiscSpeed` | `12` |
 | `MPD_DISCPLAYER_MOUNTCONFIG` | `MountConfig` | `mpd` |
 | `MPD_DISCPLAYER_MPDCUESUBFOLDER` | `MPDCueSubfolder` | `.disc-cuer` |
