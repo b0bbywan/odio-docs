@@ -4,6 +4,8 @@ description: Apply odio upgrades from Home Assistant, the web UI, the settings p
 howto: true
 ---
 
+import { Aside } from '@astrojs/starlight/components';
+
 ## From Home Assistant and the web UI
 
 The simplest way to check for and apply upgrades is from Home Assistant or the embedded web UI, no SSH required. Both are backed by [go-odio-api](/api/upgrade/) (v0.15.1), which exposes the `odio-check-upgrade` and `odio-upgrade` units, and `/var/cache/odio/upgrades.json`, over its API. A full odios install wires this up automatically since [2026.6.0b2](https://github.com/b0bbywan/odios/releases/tag/2026.6.0b2).
@@ -24,6 +26,14 @@ In [Home Assistant](/control/home-assistant/), the node carries a native **Firmw
 Both reflect whatever the node's detector reports and trigger the same units, see the [upgrade API](/api/upgrade/) for the contract behind them.
 
 Since [2026.9.0b1](https://github.com/b0bbywan/odios/releases/tag/2026.9.0b1), the node's [settings page](/operations/settings/#upgrade) shows the same check result, with the roles that would move, and an **Apply now** button that starts the same unit. It is also where components get enabled or disabled ahead of a run, see [below](#opt-out-of-a-role-or-feature).
+
+<Aside type="note" title="Installed on Ubuntu 26.04 in November 2026?">
+An odios installed on Ubuntu 26.04 before odioctl [0.4.3](https://github.com/b0bbywan/odioctl/releases/tag/v0.4.3) (2026-11-30) can't start the upgrade from the web UI until odioctl is updated:
+
+```bash
+sudo apt update && sudo apt install odioctl
+```
+</Aside>
 
 ## Check for upgrades from the command line
 
