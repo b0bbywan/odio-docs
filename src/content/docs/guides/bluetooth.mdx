@@ -62,6 +62,10 @@ Once connected, your phone streams audio to the Pi over A2DP. The connected devi
 
 This works with any app on your phone: Spotify, YouTube, Apple Music, podcasts, anything.
 
+## Audio quality
+
+Since odios [2026.11.0rc2](https://github.com/b0bbywan/odios/releases/tag/2026.11.0rc2), phones that support it connect in aptX or aptX HD (24-bit) instead of SBC. This is for PulseAudio, the default audio server: PipeWire supports both out of the box. The codec is negotiated when the phone connects, there is nothing to set on the node.
+
 ## Power management
 
 Bluetooth can be powered on and off from the API, the application, or Home Assistant. If no device is connected for a configurable period, the adapter auto-powers down to save energy. To have Bluetooth on as soon as odio starts, enable [`powerOnStart`](/api/bluetooth/#configuration).
