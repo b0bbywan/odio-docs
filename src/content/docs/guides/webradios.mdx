@@ -46,7 +46,7 @@ As Radio Browser asks, odio tells it when one of its stations is played from the
 
 ## Via myMPD on the odio node
 
-[myMPD](https://jcorporation.github.io/myMPD/) is the web UI bundled with odio [since 2026.4.2b2](https://github.com/b0bbywan/odios/releases/tag/2026.4.2b2), reachable at `http://<ip>:8080` on the odio node and pointed at the local MPD. See [MPD → myMPD web UI](/guides/mpd/#mympd-web-ui) for install details and the rest of its use cases.
+[myMPD](https://jcorporation.github.io/myMPD/) is the web UI bundled with odio [since 2026.4.2b2](https://github.com/b0bbywan/odios/releases/tag/2026.4.2b2), reachable at `http://<ip>:8018/apps/mympd/` on the odio node and pointed at the local MPD. See [MPD → myMPD web UI](/guides/mpd/#mympd-web-ui) for install details and the rest of its use cases.
 
 myMPD integrates [webradiodb](https://jcorporation.github.io/webradiodb/) natively for browsing, searching, and adding stations to favorites — a much better webradio experience than the raw-playlist approach below. Stations not in WebradioDB can be added by URL directly from the favorites editor, with name, genre, country, codec and the rest of the metadata fields. `mympd.service` is wired into [odio-api](https://github.com/b0bbywan/go-odio-api)'s systemd watch list, so the stream shows up as the active MPD media player in the embedded UI like any other MPD playback, with transport controls and the current stream title.
 

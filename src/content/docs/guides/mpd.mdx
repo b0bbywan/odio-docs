@@ -57,16 +57,18 @@ The CUE fallback is what makes cover art work for [audio CD playback](/guides/au
 Open it from any browser on the network:
 
 ```
-http://<ip>:8080
+http://<ip>:8018/apps/mympd/
 ```
 
 Or via Zeroconf (mDNS):
 
 ```
-http://<hostname>.local:8080
+http://<hostname>.local:8018/apps/mympd/
 ```
 
-Since [2026.5.0b1](https://github.com/b0bbywan/odios/pull/56), the [odio API](/api/systemd/) also publishes the myMPD URL alongside `mpd.service`, so the [embedded UI](/control/embedded-ui/) and [odio application](/control/pwa/) link to it directly from their services list. Since 2026.12.0rc1, that link goes through odio-api, at `http://<ip>:8018/apps/mympd/`.
+Before 2026.12.0rc1, use port 8080 instead: `http://<ip>:8080`. It still answers on recent releases, but the odio icon of the home page does not work from there since 2026.12.1rc1.
+
+Since [2026.5.0b1](https://github.com/b0bbywan/odios/pull/56), the [odio API](/api/systemd/) also publishes the myMPD URL alongside `mpd.service`, so the [embedded UI](/control/embedded-ui/) and [odio application](/control/pwa/) link to it directly from their services list. Since 2026.12.0rc1, that link goes through odio-api, at the address above.
 
 The home page surfaces four quick-access shortcuts: an odio icon that jumps back to the [embedded UI](/control/embedded-ui/), plus Webradios, Albums, and Artists views into the local library.
 
