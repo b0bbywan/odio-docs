@@ -154,7 +154,7 @@ sudo odioctl dac set hifiberry-dacplus-std  # then reboot
 sudo odioctl dac unset                      # back to the Pi's own audio, then reboot
 ```
 
-To track an odios pre-release instead of the published latest, pass `--version pr-84` to `upgrade check` and `upgrade apply`, or set `ODIOCTL_ODIOS_VERSION=pr-84` in `/etc/default/odioctl`, which both the daily timer and the settings page read. Only a release tag is accepted there, never a URL: it is interpolated into a GitHub release path for odios and nothing else. See [CI/CD](/community/ci-cd/#odios-releases) for how PRs get published as `pr-<N>` pre-releases.
+To track an odios pre-release instead of the published latest, pass `--version 2026.12.1a2` to `upgrade check` and `upgrade apply`, or set `ODIOCTL_ODIOS_VERSION=2026.12.1a2` in `/etc/default/odioctl`, which both the daily timer and the settings page read. Only a release tag is accepted there, never a URL: it is interpolated into a GitHub release path for odios and nothing else. See [CI/CD](/community/ci-cd/#odios-releases) for which versions are published as pre-releases.
 
 <details>
 <summary>Full synopsis and exit codes</summary>

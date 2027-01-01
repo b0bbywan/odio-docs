@@ -68,10 +68,10 @@ sudo odioctl upgrade apply --dry-run --force        # print the invocation, no c
 sudo odioctl upgrade apply --reinstall              # re-run every role, not only the ones that moved
 ```
 
-Open PRs are published as `pr-<N>` pre-releases (see [CI/CD](/community/ci-cd/#odios-releases)), so testing a PR before merge is the same call. To keep a node on that pre-release for the daily check and the settings page too, set `ODIOCTL_ODIOS_VERSION=pr-84` in `/etc/default/odioctl`:
+Alpha versions are published as pre-releases (see [CI/CD](/community/ci-cd/#odios-releases)), never offered by the daily check, so testing one is the same call. To keep a node on it for the daily check and the settings page too, set `ODIOCTL_ODIOS_VERSION=2026.12.1a2` in `/etc/default/odioctl`:
 
 ```bash
-sudo odioctl upgrade apply --version pr-84
+sudo odioctl upgrade apply --version 2026.12.1a2
 ```
 
 The installer is idempotent and safe to re-run. When a config file has been locally modified, it creates a `<config>.bak` before applying changes; if the file ends up identical, no backup is kept (Bluetooth, MPD, mpd-discplayer, odio-api, PipeWire, shairport-sync, spotifyd, upmpdcli).
