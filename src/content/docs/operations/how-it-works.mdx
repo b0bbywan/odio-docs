@@ -37,14 +37,18 @@ odio ships without equalizer or volume normalization, I don't use them and prefe
 
 ### Mono output
 
-odio outputs stereo. For a single speaker, PulseAudio's `module-remap-sink` mixes both channels down into a mono sink placed on top of your DAC. To try it, from an SSH session as the odio user:
+odio outputs stereo. For a single speaker, both channels can be mixed down to mono. Since odios [2026.11.0rc2](https://github.com/b0bbywan/odios/releases/tag/2026.11.0rc2), it is the **Mono downmix** toggle under the default output of the [embedded web UI](/control/embedded-ui/), and a switch in [Home Assistant](/control/home-assistant/entities/#audio-processing).
 
-```bash
-pactl load-module module-remap-sink master=@DEFAULT_SINK@ sink_name=mono channels=1 channel_map=mono sink_properties=device.description=Mono
-pactl set-default-sink mono
+The node starts in stereo. To start in mono, create `~/.config/odio-api/conf.d/50-mono.yml`, then restart odio-api:
+
+```yaml
+pulseaudio:
+  processing:
+    mono:
+      onBoot: true
 ```
 
-The **Mono** sink also shows up under **Audio Server → Default Sink** in the [embedded web UI](/control/embedded-ui/), where you can switch between it and the stereo output like any other sink. The module does not survive a reboot. A small script and a user unit that load it at boot, and restore stereo when stopped, are on [odios#86](https://github.com/b0bbywan/odios/discussions/86), opened by [@langmario](https://github.com/langmario) for a DigiAMP+ driving one speaker, which also tracks a mono/stereo toggle in odio-api.
+The toggle comes from [odios#86](https://github.com/b0bbywan/odios/discussions/86), opened by [@langmario](https://github.com/langmario) for a DigiAMP+ driving one speaker.
 
 ### PipeWire
 
