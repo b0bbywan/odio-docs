@@ -53,6 +53,8 @@ The web API is disabled by default and is enabled together with the [web UI](/di
 | `POST /player/webradios` | Save a webradio |
 | `PUT`, `PATCH`, `DELETE /player/webradios/{id}` | Replace, change or remove a webradio |
 | `POST /player/webradios/{id}/play` | Play a webradio |
+| `GET /webradios/radiobrowser` | Search the webradios of [Radio Browser](https://www.radio-browser.info/) |
+| `GET /webradios/radiobrowser/{filter}` | The `countries`, `languages` or `genres` to search with |
 | `GET /player/status` | Playback state, disc in the drive and USB drives, as JSON |
 | `GET /player/cover`, `GET /discs/{id}/cover` | Covers, at the URLs given in the status |
 
@@ -64,4 +66,45 @@ curl -X POST -H 'Content-Type: application/json' \
   http://127.0.0.1:8019/player/stream/play
 ```
 
-The JSON fields and the status codes are described in the [project README](https://github.com/b0bbywan/go-mpd-discplayer/blob/v0.10.0/README.md#web-api).
+### Webradio search
+
+Since [v0.11.1](https://github.com/b0bbywan/go-mpd-discplayer/releases/tag/v0.11.1), the API searches the Radio Browser catalog:
+
+```bash
+curl 'http://127.0.0.1:8019/webradios/radiobrowser?genre=reggae&countrycode=FR&limit=1'
+```
+```json
+{
+  "webradios": [{
+    "id": "13b523dbd56aeea7",
+    "name": "La Grosse Radio Reggae",
+    "url": "http://hd.lagrosseradio.info/lagrosseradio-reggae-192.mp3",
+    "genre": "reggae",
+    "image": "https://www.lagrosseradio.com/favicon.ico",
+    "homepage": "https://www.lagrosseradio.com/",
+    "country": "France",
+    "region": null,
+    "language": "french",
+    "description": null,
+    "codec": "MP3",
+    "bitrate": 192,
+    "radiobrowser_uuid": "960ebcf5-0601-11e8-ae97-52543be04c81"
+  }],
+  "limit": 1,
+  "offset": 0,
+  "next_offset": 1
+}
+```
+
+| Parameter | Description |
+|---|---|
+| `name`, `genre`, `language` | Match a part of the value, `language` in English |
+| `countrycode` | Two-letter ISO 3166-1 code |
+| `codec` | `MP3` for example |
+| `bitrate_min` | In kbit/s |
+| `order` | `popularity` (default), `bitrate` or `name` |
+| `limit`, `offset` | Page size, 20 by default and up to 100, and the `next_offset` of the previous page |
+
+A webradio found can be sent as is to `POST /player/webradios` to save it, or to `POST /player/stream/play` to play it. The search answers `404` when it is [disabled](/disc-player/configuration/#webradios).
+
+The JSON fields and the status codes are described in the [project README](https://github.com/b0bbywan/go-mpd-discplayer/blob/v0.11.1/README.md#web-api).
