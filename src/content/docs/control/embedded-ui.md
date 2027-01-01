@@ -45,6 +45,10 @@ The **Default Sink** dropdown of the Audio Server card picks the output every so
 
 Since odios [2026.11.0rc2](https://github.com/b0bbywan/odios/releases/tag/2026.11.0rc2), two toggles sit under the default output: [**Mono downmix**](/operations/how-it-works/#mono-output) and [**Network audio sink**](/guides/network-audio/).
 
+### Pending reboot
+
+Since odios [2026.11.0rc1](https://github.com/b0bbywan/odios/releases/tag/2026.11.0rc1), the reboot icon of the header turns into a green "!" when an update needs a reboot. Hover it to see which packages asked for it.
+
 ## How it works
 
 The UI is built with HTMX and Tailwind CSS, compiled into the Go binary via `go embed`. No build step, no CDN, no external requests — everything is served from the binary itself, 100% local.
