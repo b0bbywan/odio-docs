@@ -13,11 +13,11 @@ go-mpd-discplayer is part of the [odio project](https://odio.love) but is a stan
 - **USB flash drive playback** — monitors udev for USB block device events, mounts via udisks2, triggers an MPD database update, and starts playback. Video files are ignored automatically.
 - **Automatic cleanup** — eject a disc or remove a USB stick, its tracks are removed from the queue.
 - **Web UI**: shows what is playing and controls discs, USB drives and streams [from a browser](/disc-player/web-ui/).
-- **Webradios**: saved in an MPD playlist, so other MPD clients can play them too.
+- **Webradios**: [searched in Radio Browser](/disc-player/web-ui/#search), and saved in an MPD playlist, so other MPD clients can play them too.
 - **Commands and web API**: the same actions [from a terminal or over HTTP](/disc-player/cli-api/).
 - **Scheduled playback** — cron-based scheduling for webradios, CDs, USB devices, or any MPD URI.
 - **Audio notifications** — configurable sound notifications for device events (insertion, removal) and errors.
-- **Reconnection** — automatic reconnection to the MPD server if the connection is lost.
+- **Reconnection** — automatic reconnection to the MPD server if the connection is lost. The daemon can also start before MPD since v0.11.1: discs and USB drives plugged in meanwhile are handled once MPD answers.
 
 ## Resource usage
 

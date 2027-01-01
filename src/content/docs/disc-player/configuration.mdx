@@ -43,6 +43,10 @@ API:
   Bind: "127.0.0.1"
   Port: 8019
   Socket: ""
+
+Webradios:
+  RadioBrowser:
+    Enabled: true
 ```
 
 ## MPD connection
@@ -143,6 +147,14 @@ MPDPlaylistFolder: ""   # auto-discovered with unix socket
 ```
 
 Path of the `playlist_directory` of MPD, where the [webradios](/disc-player/web-ui/#webradios) are saved. The daemon has to be allowed to write in it. Required over TCP to manage webradios.
+
+```yaml
+Webradios:
+  RadioBrowser:
+    Enabled: true       # false to disable the search and the play reports
+```
+
+Since [v0.11.1](https://github.com/b0bbywan/go-mpd-discplayer/releases/tag/v0.11.1), the web UI and the web API search webradios in [Radio Browser](https://www.radio-browser.info/). As Radio Browser asks, the daemon tells it when one of its webradios is played from either of them, which it ranks them by. `Enabled: false` stops both. Nothing is sent while the web API is disabled.
 
 ## MPD configuration
 

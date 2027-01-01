@@ -4,7 +4,7 @@ description: Install go-mpd-discplayer on Debian or Raspberry Pi OS via the apt.
 howto: true
 ---
 
-go-mpd-discplayer requires runtime libraries for disc ID reading and device monitoring (`libdiscid`, `libudev`, `libcdio-paranoia`). These are installed automatically by the deb package.
+go-mpd-discplayer requires `libudev` for device monitoring and `libcdio-paranoia` for CD playback. Both are installed automatically by the deb package. `libdiscid` is no longer needed since [v0.11.1](https://github.com/b0bbywan/go-mpd-discplayer/releases/tag/v0.11.1).
 
 ## Platform support
 
@@ -46,7 +46,7 @@ Download the standalone binary from the [releases page](https://github.com/b0bby
 
 ```bash
 # Debian / Raspberry Pi OS (mpd brings libcdio-paranoia for CD playback)
-sudo apt install libdiscid0 libudev1
+sudo apt install libudev1
 ```
 
 ## From source
@@ -55,10 +55,10 @@ Install the dev libraries first:
 
 ```bash
 # Debian
-sudo apt install gcc libdiscid-dev libudev-dev libasound2-dev pkg-config
+sudo apt install gcc libudev-dev
 
 # Fedora
-sudo dnf install gcc libdiscid-devel systemd-devel alsa-lib-devel pkgconf
+sudo dnf install gcc systemd-devel
 ```
 
 Then build:

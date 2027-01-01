@@ -18,7 +18,7 @@ The page shows the current song with its cover, the disc in the drive and the US
 - play, pause, stop and skip tracks
 - play and eject the disc or a USB drive
 - play the URL of a stream
-- play, add, edit and remove [webradios](#webradios)
+- [search](#search), play, add, edit and remove [webradios](#webradios)
 
 <div class="screenshot-carousel wide">
 	<figure>
@@ -60,11 +60,19 @@ The daemon finds the playlist folder on its own when it is connected to MPD over
 
 <Aside type="note">Removing or moving an entry of this playlist from another MPD client rewrites the file without its comment lines: the names and the logos are lost. Adding one is safe.</Aside>
 
+### Search
+
+Since [v0.11.1](https://github.com/b0bbywan/go-mpd-discplayer/releases/tag/v0.11.1), webradios can be searched in [Radio Browser](https://www.radio-browser.info/) by name, country, language and genre. Play a result as is, or save it with its star. The saved webradios that match come first.
+
+![Disc player web UI searching fip in Radio Browser: the country, language, genre and sort buttons, then the FIP stations found, each with a play button and a star, FIP Reggae first with its star filled, while Radio Brassens plays above](../../../assets/discplayer-webui-search.png)
+
+Radio Browser is told when one of its webradios is played from here, to rank them. To disable both the search and these reports, see [the configuration](/disc-player/configuration/#webradios).
+
 ## In the odio dashboard
 
 Since odio-api v0.19.5, the [embedded UI](/control/embedded-ui/) can open the web UI in a panel over the dashboard, from the services list.
 
-![odio dashboard with the go-mpd-discplayer web UI open in a side panel, showing La Grosse Radio Reggae and the saved webradios](../../../assets/discplayer-webui-panel.png)
+![odio dashboard with the disc player web UI open in a side panel: Radio Brassens with its logo, then a search for fip in Radio Browser with the country, language, genre and sort buttons, and the FIP stations found, FIP Reggae first with its star filled](../../../assets/discplayer-webui-panel.png)
 
 odio-api [proxies](/api/systemd/#proxy) the web UI from its Unix socket. The odio installer sets this up since 2026.12.0rc1. For a standalone install, in the config of go-mpd-discplayer:
 
