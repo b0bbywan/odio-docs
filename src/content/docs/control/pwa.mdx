@@ -115,6 +115,10 @@ A power icon in the card header powers the node off, after a confirmation, when 
 
 Nodes that are playing are listed first, then paused ones, then idle ones, unreachable ones last. The order is settled when the list is shown or on **Refresh all**, so a card never moves while you are using the list.
 
+## When a node restarts
+
+Since [v0.7.2](https://github.com/b0bbywan/odio-pwa/releases/tag/v0.7.2), an open node keeps its page while its odio-api restarts, after an upgrade for instance, with a *Reconnecting* label next to its name. If it comes back with another version, the app offers to reload the UI.
+
 ## Open a node by URL
 
 Since [v0.5.0](https://github.com/b0bbywan/odio-pwa/releases/tag/v0.5.0), the active instance lives in the URL, so any node can be opened directly:
