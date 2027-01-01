@@ -77,7 +77,7 @@ It covers the MPD-side use cases the embedded UI doesn't: library browsing, tag-
 ![myMPD playback queue showing a USB-loaded album, current track highlighted, transport controls in the footer](../../../assets/mympd-usb.webp)
 
 - **[USB drives](/guides/usb-flashdrives/)** — browse and queue from any stick go-mpd-discplayer has indexed. The stick's content stays browsable as long as it's plugged in.
-- **[CD library](/guides/audio-cd/)** — every CD that's been inserted before shows up as a virtual directory (CUE sheets cached in MPD's music directory by [go-disc-cuer](https://github.com/b0bbywan/go-disc-cuer), exposed via MPD's CUE plugin with `as_directory "true"`). Browsing works offline, but playback still needs the matching physical disc in the drive — the audio comes from the `cdda://` URI, not from the cached metadata.
+- **[Audio CDs](/guides/audio-cd/)** — the disc being played, track by track in the queue. Discs already played stayed in the library until [2026.12.1rc1](https://github.com/b0bbywan/odios/releases/tag/2026.12.1rc1), which hides them.
 - **Your own library** — for anyone wanting to manage their own collection through odio (NAS mount, files on the node, etc.), it's a real MPD client with playlists, queue, and tag editing.
 
 Web radios get their own dedicated treatment. See [Webradios → Via myMPD on the odio node](/guides/webradios/#via-mympd-on-the-odio-node).
