@@ -21,13 +21,13 @@ Nothing merges to `main` without the relevant checks running green.
 
 | Repo | Lint | Tests | Build / package | Other |
 |---|---|---|---|---|
-| [odios](https://github.com/b0bbywan/odios/blob/main/.github/workflows/checks.yml) | `ansible-lint`, `shellcheck`, [ruff](https://docs.astral.sh/ruff/), [mypy](https://mypy.readthedocs.io/) | Python `unittest` | — | Role drift: touched files must match a role-version bump |
+| [odios](https://github.com/b0bbywan/odios/blob/main/.github/workflows/checks.yml) | `ansible-lint`, `shellcheck`, [ruff](https://docs.astral.sh/ruff/), [mypy](https://mypy.readthedocs.io/) | Python `unittest` | — | Role drift: touched files must match a role-version bump. [Install and upgrade tests](#odios-releases) |
 | [go-odio-api](https://github.com/b0bbywan/go-odio-api/blob/main/.github/workflows/ci.yml) | [golangci-lint](https://golangci-lint.run/), `gofmt`, `go mod tidy` drift | `go test -race`, 15% coverage gate on [Codecov](https://about.codecov.io/) | Embedded Tailwind CSS via [Task](https://taskfile.dev/); Arch package installed and checked in `archlinux` | — |
 | [odioctl](https://github.com/b0bbywan/odioctl/blob/main/.github/workflows/build.yml) | golangci-lint, `gofmt` | `go test -race` | `.deb` and x86_64 Arch package installed and removed in containers | Sudoers drift vs. the DAC catalog, `visudo -c` |
-| [go-mpd-discplayer](https://github.com/b0bbywan/go-mpd-discplayer/blob/master/.github/workflows/lint.yml) | golangci-lint, `gofmt` | `go test -race` | All four arches [built](https://github.com/b0bbywan/go-mpd-discplayer/blob/master/.github/workflows/build.yml); Arch package installed on x86_64 and aarch64 | cgo headers (ALSA, libdiscid, libudev) |
+| [go-mpd-discplayer](https://github.com/b0bbywan/go-mpd-discplayer/blob/master/.github/workflows/lint.yml) | golangci-lint, `gofmt` | `go test -race` | Every arch [built](https://github.com/b0bbywan/go-mpd-discplayer/blob/master/.github/workflows/build.yml); Arch package installed on x86_64 and aarch64 | cgo headers (libudev) |
 | [mpd2mpris](https://github.com/b0bbywan/mpd2mpris/blob/master/.github/workflows/build.yml) | ruff, mypy | pytest | `makepkg` in `archlinux` | Tag, PKGBUILD and `__init__.py` versions must match |
 | [snapclientmpris](https://github.com/b0bbywan/snapclientmpris/blob/master/.github/workflows/build.yml) | ruff, mypy | pytest | `makepkg` in `archlinux` | Tag, PKGBUILD and `__init__.py` versions must match |
-| [go-disc-cuer](https://github.com/b0bbywan/go-disc-cuer/blob/main/.github/workflows/ci.yml) | golangci-lint | `make test` | `make build` | — |
+| [go-disc-cuer](https://github.com/b0bbywan/go-disc-cuer/blob/main/.github/workflows/ci.yml) | golangci-lint | `go test -race`, and again on 32 bits | Release binaries for the three arches | — |
 | [go-odio-notify](https://github.com/b0bbywan/go-odio-notify/blob/main/.github/workflows/ci.yml) | golangci-lint, `gofmt`, `go mod tidy` drift | `go test -race` on Go 1.24 and 1.25, coverage on Codecov | — | — |
 | [pyodio](https://github.com/b0bbywan/pyodio/blob/main/.github/workflows/build.yml) | ruff, mypy | pytest on Python 3.12 to 3.14, under [uv](https://docs.astral.sh/uv/) | — | Tag must match the declared version |
 | [odio-pwa](https://github.com/b0bbywan/odio-pwa/blob/main/.github/workflows/ci.yml) | `svelte-check` | [Vitest](https://vitest.dev/) | — | — |
@@ -45,7 +45,7 @@ Nothing merges to `main` without the relevant checks running green.
 
 | Piece | Role | Used by |
 |---|---|---|
-| [`release.yml`](https://github.com/b0bbywan/odio-ci/blob/main/.github/workflows/release.yml) | Attaches the build artifacts to a GitHub Release, then its `notify-apt-repo` job dispatches odio-apt-repo | Every repo of the [release chain](#the-component-release-chain) but spotifyd |
+| [`release.yml`](https://github.com/b0bbywan/odio-ci/blob/main/.github/workflows/release.yml) | Creates a draft GitHub Release, attaches the build artifacts and publishes it, then its `notify-apt-repo` job dispatches odio-apt-repo | Every repo of the [release chain](#the-component-release-chain) but spotifyd |
 | [`watch-upstream.yml`](https://github.com/b0bbywan/odio-ci/blob/main/.github/workflows/watch-upstream.yml) | Tags each new upstream release | odio-mympd, odio-qbz |
 | [`resolve-version`](https://github.com/b0bbywan/odio-ci/tree/main/actions/resolve-version) | Maps the tag to an upstream tag and a Debian version | odio-mympd |
 | [`check-binary`](https://github.com/b0bbywan/odio-ci/tree/main/actions/check-binary) | ELF checks: arch, ARM baseline, glibc floor | go-mpd-discplayer, odio-framebuffer-ui, odio-mympd, gstreamer1.0-openaptx |
@@ -60,7 +60,7 @@ Eleven repos feed `.deb` into [apt.odio.love](https://apt.odio.love), seven of t
 |---|---|---|---|---|---|
 | [go-odio-api](https://github.com/b0bbywan/go-odio-api) | Go cross-compile | [nfpm](https://nfpm.goreleaser.com/), plus `.rpm` | amd64, arm64, armhf | x86_64, aarch64 | GHCR image: amd64, arm64 |
 | [odioctl](https://github.com/b0bbywan/odioctl) | Go | nfpm | amd64, arm64, armhf | x86_64, aarch64 | — |
-| [go-mpd-discplayer](https://github.com/b0bbywan/go-mpd-discplayer) | Go + cgo, ARM in Raspberry Pi OS under QEMU | nfpm | amd64, arm64, armhf | x86_64, aarch64 | — |
+| [go-mpd-discplayer](https://github.com/b0bbywan/go-mpd-discplayer) | Go + cgo, armhf in Raspberry Pi OS under QEMU | nfpm | amd64, arm64, armhf | x86_64, aarch64 | — |
 | [mpd2mpris](https://github.com/b0bbywan/mpd2mpris) | Pure Python | `dpkg-buildpackage`, `makepkg` | all | any | — |
 | [snapclientmpris](https://github.com/b0bbywan/snapclientmpris) | Pure Python | `dpkg-buildpackage`, `makepkg` | all | any | — |
 | [odio-framebuffer-ui](https://github.com/b0bbywan/odio-framebuffer-ui) | Qt 6, per-arch `debian:trixie` builders | `dpkg-buildpackage` + `lintian`, `makepkg` | amd64, arm64 | x86_64, aarch64 | Builder images |
@@ -74,10 +74,16 @@ The flow is the same for all of them; only spotifyd runs steps 3 and 4 in its ow
 
 1. A `v*` tag is pushed, by hand or by an upstream watcher.
 2. `build.yml` produces the `.deb`, and the `.pkg.tar.zst` where there is one.
-3. odio-ci's [`release.yml`](#shared-ci-plumbing) creates a GitHub Release with every build artifact attached.
+3. odio-ci's [`release.yml`](#shared-ci-plumbing) creates a draft GitHub Release, attaches every build artifact, then publishes it.
 4. Its `notify-apt-repo` job sends a `repository_dispatch` of type `release-published`, signed with `APT_REPO_TOKEN`, telling [odio-apt-repo](https://github.com/b0bbywan/odio-apt-repo) to rebuild.
 
 Every `armhf` package targets ARMv6, so it runs on any 32-bit Pi, down to a Pi 1 or Zero. Where armhf is compiled natively rather than cross-compiled, it runs under QEMU, since GitHub's ARM runners can't execute 32-bit ARM code. For odio-qbz that takes hours where amd64 and arm64 take minutes, hence a longer timeout and a build cache.
+
+### Immutable releases
+
+Most repos have GitHub's [immutable releases](https://docs.github.com/en/code-security/supply-chain-security/understanding-your-software-supply-chain/immutable-releases) turned on: once a release is published, its files can't be changed and its tag can't be moved. That is why odio-ci goes through a draft. In this chain, only spotifyd and odio-qbz do without. Outside of it, odios, odio-ci, odio-pwa, odio-ha and pyodio have it too.
+
+It only covers the releases published since it was turned on: on some repos, the latest one is older.
 
 ### Tracking upstream
 
@@ -116,21 +122,26 @@ A smoke test then installs, checks and removes every package one at a time, set 
 | Stage | What it does |
 |---|---|
 | Gate | Reuses [`checks.yml`](https://github.com/b0bbywan/odios/blob/main/.github/workflows/checks.yml), so a red lint or test never produces a release |
-| Package | Vendors `ansible-core` as pure Python and packs `odio-<version>.tar.gz` with `install.sh` and `manifest.json` |
-| Playbook test | Full run on `ubuntu-latest` with an idempotence rerun, then a single pass on native ARM64 and on ARM/v7 + ARM/v6 under [QEMU](https://www.qemu.org/) (ARM/v6 marked experimental) |
-| Install test | `test.sh` in `install` and `install-root` modes against the just-published pre-release, through the real `curl` one-liner |
+| Build | Vendors `ansible-core` as pure Python and packs `odio-<version>.tar.gz` with `install.sh`, `manifest.json` and `SHA256SUMS`, and signs a build provenance attestation for them |
+| Playbook test | On amd64, each with an idempotence rerun: Debian trixie, Ubuntu 26.04, PipeWire, disabled components, and a run by another user. Then a single pass on native ARM64 and on ARM/v7 + ARM/v6 under [QEMU](https://www.qemu.org/) (ARM/v6 marked experimental) |
+| Install test | The `curl` one-liner, run as the target user, as root and as another user, and on Ubuntu 26.04 |
 | Upgrade test | A matrix over baselines of every supported `state.json` generation, detailed below |
-| Images | Raspberry Pi images (`odio-*.img.xz`) for armhf and arm64 |
-| Imager manifest | A combined `odio.rpi-imager-manifest` for [Raspberry Pi Imager](https://www.raspberrypi.com/software/). Pre-releases also get one per arch, so a PR can be tested in Imager as soon as one arch is built |
+| Images | Raspberry Pi images (`odio-*.img.xz`) for armhf and arm64, built from the archive under test |
+| Publish | Once everything above is green: a draft release gets every file, with a combined `odio.rpi-imager-manifest` for [Raspberry Pi Imager](https://www.raspberrypi.com/software/), then goes public |
+| Smoke test | Installs the published release, from `odio.love/install` unless it is an alpha, and verifies its attestations |
 
-The upgrade matrix enters through every path a node can take: the last published `odio_upgrade.py` over `curl` (the migration off a pre-[odioctl](/operations/settings/) baseline), `odioctl upgrade apply`, `odio-upgrade.service` via `systemctl --user` (which exercises the sudoers switch to the `odioctl` group), and a `--progress` run asserting the `ODIO_PROGRESS` events. Two more entries cover an upgrade triggered by a user other than the target user, and baselines installed without the MPD stack. The baselines live at `ghcr.io/b0bbywan/odios/test-baseline:<tag>-<arch>`: arm64 ones are converted from the published SD images by [`img-to-docker.sh`](https://github.com/b0bbywan/odios/blob/main/scripts/img-to-docker.sh), amd64 ones are layered onto `Dockerfile.test` by [`build-baseline-amd64.sh`](https://github.com/b0bbywan/odios/blob/main/scripts/build-baseline-amd64.sh) so the systemctl path runs under real systemd-logind without QEMU.
+The three test stages live in [`integration-tests.yml`](https://github.com/b0bbywan/odios/blob/main/.github/workflows/integration-tests.yml), shared with pull requests. They run before anything is published: in the test containers, `github.com` resolves to a [local mirror](https://github.com/b0bbywan/odios/tree/main/tests/mirror) that serves the files just built as the release, and relays every other request to GitHub. `install.sh` runs unchanged.
 
-Pull requests run the same matrix against a `pr-<N>` pre-release, so the install path you'd take is tested before merge, not only before release.
+Since 2026.12.1rc1, releases are [immutable](#immutable-releases) here too, hence the single publish at the end. Alpha tags like `2026.12.1a2` are published as pre-releases, which `odio.love` never serves. Any other tag becomes the latest release.
+
+The upgrade matrix enters through every path a node can take: the last published `odio_upgrade.py` over `curl` (the migration off a pre-[odioctl](/operations/settings/) baseline), `odioctl upgrade apply`, `odio-upgrade.service` via `systemctl --user` (which exercises the sudoers switch to the `odioctl` group), and a `--progress` run asserting the `ODIO_PROGRESS` events. More entries cover an upgrade triggered by a user other than the target user, baselines installed without the MPD stack or with PipeWire, and a component enabled on an up-to-date node. The baselines live at `ghcr.io/b0bbywan/odios/test-baseline:<tag>-<arch>`: arm64 ones are converted from the published SD images by [`img-to-docker.sh`](https://github.com/b0bbywan/odios/blob/main/scripts/img-to-docker.sh), amd64 ones are layered onto `Dockerfile.test` by [`build-baseline-amd64.sh`](https://github.com/b0bbywan/odios/blob/main/scripts/build-baseline-amd64.sh) so the systemctl path runs under real systemd-logind without QEMU.
+
+Pull requests go through the same checks and the same three test stages in [`pull-request.yml`](https://github.com/b0bbywan/odios/blob/main/.github/workflows/pull-request.yml), so the install path you'd take is tested before merge, not only before release. That includes pull requests from forks: the workflow only needs read access. Since 2026.12.1rc1, they no longer publish a `pr-<N>` pre-release nor build images.
 
 <div class="screenshot-carousel wide">
 <figure>
 
-![GitHub Actions visualization of a pull-request run of odios release.yml: five checks jobs (ansible-lint, shellcheck, unit-tests, python-lint, role-drift) gating the build, build feeding pre-release, with release skipped, and build-test-image, then matrices for build-image (2 jobs), test-upgrade (15), test-install (3), test-playbook-arm (3), and test-playbook (2), ending on publish-image and publish-manifest](../../../assets/odios-release-pipeline.webp)
+![GitHub Actions visualization of the release.yml run that published odios 2026.12.1rc1: six checks jobs (ansible-lint, shellcheck, unit-tests, python-lint, mirror, and role-drift, skipped on a tag) gating the build, then matrices for build-image (2 jobs), test-install (4), test-playbook-arm (3), test-playbook (5), and test-upgrade (20), all feeding publish, then smoke](../../../assets/odios-release-pipeline.webp)
 
 </figure>
 </div>
@@ -158,7 +169,7 @@ PyPI publishes through short-lived OIDC tokens, with nothing to store. Everythin
 
 On top of the automated matrix, two Raspberry Pis cover the manual checks:
 
-- A **Pi 3B+** (arm64), a dedicated test rig, validates each PR: the [`pr-N` pre-release](#odios-releases) is run both as an upgrade from the previous release and as a reflash from the PR's image.
+- A **Pi 3B+** (arm64), a dedicated test rig, validates each alpha: the [pre-release](#odios-releases) is run both as an upgrade from the previous release and as a reflash from its image.
 - A **Pi B+** (armv6), the maintainer's production node, takes every newly tagged stable as an upgrade from the previous one, after the release ships. A full playbook run takes around two hours there, so it stays off the mid-cycle loop.
 
 Transcripts of these sessions, `PLAY RECAP` outputs with `failed=0`, and the upgrade paths walked are public in the [upgrade-system RFC](https://github.com/b0bbywan/odios/discussions/34), along with the hardware runs done while the upgrade system was being built.
@@ -184,7 +195,7 @@ The graph reads left to right: each repo, the channel that ships it, and where i
 | [mpd2mpris](https://github.com/b0bbywan/mpd2mpris) | MPRIS2 bridge for MPD, with [`as_directory`-aware](/disc-player/configuration/#cue-file-storage) cover-art lookup for virtual CUE folders |
 | [snapclientmpris](https://github.com/b0bbywan/snapclientmpris) | MPRIS2 bridge for the local Snapcast client, forwarding controls to the snapserver source so pausing one room pauses every listener |
 | [odio-framebuffer-ui](https://github.com/b0bbywan/odio-framebuffer-ui) | `odio-kiosk`, a Qt 6 WebEngine browser drawn straight onto the framebuffer, behind the [local screen](/control/local-screen/) |
-| [go-disc-cuer](https://github.com/b0bbywan/go-disc-cuer) | CUE sheet + GnuDB / MusicBrainz lookup, compiled into `go-mpd-discplayer` |
+| [go-disc-cuer](https://github.com/b0bbywan/go-disc-cuer) | CUE sheet, GnuDB / MusicBrainz lookup and CD drive control, compiled into `go-mpd-discplayer` |
 | [go-odio-notify](https://github.com/b0bbywan/go-odio-notify) | Shared audio notification lib, released as cross-arch binaries. Planned as Go module dependency for `go-odio-api` and `go-mpd-discplayer` |
 | [pyodio](https://github.com/b0bbywan/pyodio) | Async Python client for `odio-api`: live state mirror over SSE, high-level hub, low-level REST client |
 | [odio-pwa](https://github.com/b0bbywan/odio-pwa) | Standalone client app, talks to `go-odio-api` over HTTP |
@@ -207,7 +218,7 @@ The graph reads left to right: each repo, the channel that ships it, and where i
 - **The people whose work and thinking have inspired me** through odio's development.
 - **Laurent T.**, for the Pi 3B+ used for per-PR testing, which keeps that loop off my production node.
 - **[@vascoguita](https://github.com/vascoguita)**, for [raspios-docker](https://github.com/vascoguita/raspios-docker), the per-arch Raspberry Pi OS Docker images that every ARM `.deb` and the upgrade test images are built on top of. Specifically:
-  - [go-mpd-discplayer's Dockerfile](https://github.com/b0bbywan/go-mpd-discplayer/blob/master/Dockerfile) cross-builds the CGO `.deb` for arm64/armhf inside `vascoguita/raspios:arm64` and `vascoguita/raspios:armhf` under QEMU.
+  - [go-mpd-discplayer's Dockerfile](https://github.com/b0bbywan/go-mpd-discplayer/blob/master/Dockerfile) builds the armhf binary inside `vascoguita/raspios` under QEMU.
   - [spotifyd's Dockerfile.builder](https://github.com/b0bbywan/spotifyd/blob/master/.github/Dockerfile.builder) uses the same bases for the `spotifyd-builder` image published to GHCR.
   - [odio-mympd's per-arch builders](https://github.com/b0bbywan/odio-mympd/blob/main/.github/workflows/build-images.yml) are rebuilt monthly on top of the same images.
   - [odios's test image](https://github.com/b0bbywan/odios/blob/main/tests/Dockerfile.test) targets the same bases so the upgrade matrix runs against a Pi-faithful environment, and [`scripts/img-to-docker.sh`](https://github.com/b0bbywan/odios/blob/main/scripts/img-to-docker.sh) derives the upgrade-test baselines following the same approach.
