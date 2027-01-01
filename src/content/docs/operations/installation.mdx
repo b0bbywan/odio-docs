@@ -138,6 +138,16 @@ Installation complete!
 </TabItem>
 </Tabs>
 
+## Verify a download
+
+Since [2026.11.0rc1](https://github.com/b0bbywan/odios/releases/tag/2026.11.0rc1), the installer, the images and the manifests of a release are signed by the workflow that built them. With the [GitHub CLI](https://cli.github.com/), check the installer or an image you downloaded by hand:
+
+```bash
+gh attestation verify install.sh --repo b0bbywan/odios
+```
+
+`install.sh` checks the archive it downloads by itself, and Raspberry Pi Imager checks the image. Since [2026.12.1rc1](https://github.com/b0bbywan/odios/releases/tag/2026.12.1rc1), the files of a release can't be changed once it is published. See [Verifying downloads](https://github.com/b0bbywan/odios#verifying-downloads) for the details.
+
 ## Compatible hardware
 
 | Hardware | Architecture | Install method | Tested on |
