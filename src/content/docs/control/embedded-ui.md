@@ -43,6 +43,8 @@ The **Default Sink** dropdown of the Audio Server card picks the output every so
 
 ![Embedded web UI of a node named rpi3 with a Panasonic USB Audio 2 Analog Stereo output as the Default Sink in the Audio Server card, volume at 100%, no active media players, and the PulseAudio, MPD, Spotifyd and upmpdcli services running](../../../assets/embedded-ui-usb-dac.webp)
 
+Since odios [2026.11.0rc2](https://github.com/b0bbywan/odios/releases/tag/2026.11.0rc2), two toggles sit under the default output: [**Mono downmix**](/operations/how-it-works/#mono-output) and [**Network audio sink**](/guides/network-audio/).
+
 ## How it works
 
 The UI is built with HTMX and Tailwind CSS, compiled into the Go binary via `go embed`. No build step, no CDN, no external requests — everything is served from the binary itself, 100% local.

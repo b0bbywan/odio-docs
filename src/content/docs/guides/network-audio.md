@@ -6,6 +6,8 @@ howto: true
 
 Your odio node advertises itself as a network audio sink via [PulseAudio](https://www.freedesktop.org/wiki/Software/PulseAudio/) Zeroconf. Any Linux desktop on the same network can use it as an audio output — browser, media players, games, system sounds, everything.
 
+The sink is on at boot. Since odios [2026.11.0rc2](https://github.com/b0bbywan/odios/releases/tag/2026.11.0rc2), the **Network audio sink** toggle under the default output of the [embedded UI](/control/embedded-ui/) turns it off and on. With PulseAudio, it only accepts machines of private networks.
+
 ## On PipeWire desktops (recommended)
 
 Most modern Linux distributions ship PipeWire by default (Fedora 34+, Debian 12+, Ubuntu 22.10+).
