@@ -23,7 +23,9 @@ The [disc player web UI](/disc-player/web-ui/) shows the disc in the drive next 
 
 [go-mpd-discplayer](https://github.com/b0bbywan/go-mpd-discplayer) detects disc insertion, reads the disc ID, and queries [GnuDB](https://gnudb.org/) and [MusicBrainz](https://musicbrainz.org/) for artist, album, and track information. It generates a CUE sheet and feeds it to MPD. Individual tracks appear in the queue with their proper names.
 
-When you eject the disc, the tracks are removed from the queue.
+When you eject the disc, the tracks are removed from the queue. Since odios [2026.12.1rc1](https://github.com/b0bbywan/odios/releases/tag/2026.12.1rc1), the discs already played no longer show up in the MPD library.
+
+If a disc gets the tags of another one, see [Wrong tags](/disc-player/disc-cuer/#wrong-tags). On an odio node, the cache is in `/media/USB/.disc-cuer/`.
 
 ## Playback controls
 
