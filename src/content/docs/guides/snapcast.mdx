@@ -113,6 +113,8 @@ Snapcast has several control surfaces; pick whichever fits the moment:
 - **MPRIS clients** — through [snapclientmpris](#mpris-integration-snapclientmpris), the standard MPRIS surface (odio UI, Home Assistant, `playerctl`, gnome-music, ...) shows the current stream's metadata and lets you pause or skip from any room, pausing every listener at once.
 - **Home Assistant** — Snapcast also has its own [dedicated HA integration](https://www.home-assistant.io/integrations/snapcast/) (separate from odio's), exposing clients and streams as native HA entities.
 
+Since odios [2026.11.0rc1](https://github.com/b0bbywan/odios/releases/tag/2026.11.0rc1), the volume of a room in Snapcast and the one of Snapcast in the node's mixer are the same: changing one changes the other.
+
 Each client can be assigned to a different stream: living room on Spotify, bedroom on MPD, office on AirPlay.
 
 ## Desktop integration (PipeWire)
