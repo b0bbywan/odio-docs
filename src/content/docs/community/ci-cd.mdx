@@ -10,7 +10,7 @@ The whole pipeline runs on [GitHub Actions](https://github.com/features/actions)
 <div class="screenshot-carousel wide">
 <figure>
 
-![odio CI/CD pipeline diagram](../../../assets/ci-cd.svg)
+![Three lanes. Every pull request: lint and tests, a trial build, then main. A component: a v* tag, the build, the release through odio-ci, then apt.odio.love, which also feeds pacman.odio.love. odios: a CalVer tag, the build, the install and upgrade tests, then the immutable release. apt.odio.love and odio.love/install both end on the odio node](../../../assets/ci-cd.svg)
 
 </figure>
 </div>
@@ -176,12 +176,12 @@ Transcripts of these sessions, `PLAY RECAP` outputs with `failed=0`, and the upg
 
 ## Repository overview
 
-The graph reads left to right: each repo, the channel that ships it, and where it ends up running. Green edges are build and delivery; grey dashed edges are runtime calls to a node over HTTP. odio-pwa is served by Vercel as static files only: it runs entirely in the browser, which talks to the nodes directly on the LAN.
+The graph reads left to right: each repo, the channel that ships it, and where it ends up running. Green edges are build and delivery; amber dotted ones are calls to a node over HTTP. odio-pwa is served by Vercel as static files only: it runs entirely in the browser, which talks to the nodes directly on the LAN.
 
 <div class="screenshot-carousel wide">
 <figure>
 
-![odio repo graph](../../../assets/ci-cd-repos.svg)
+![The odio repos on the left, the channel that ships them in the middle, and where they run on the right: an Arch Linux host, the odio node, your browser or Home Assistant. The browser and Home Assistant call the node over the network](../../../assets/ci-cd-repos.svg)
 
 </figure>
 </div>
